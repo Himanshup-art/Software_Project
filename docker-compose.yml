@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: tripmate-db
+    restart: always
+    environment:
+      POSTGRES_USER: tripmate_user
+      POSTGRES_PASSWORD: tripmate_password
+      POSTGRES_DB: tripmate_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: tripmate-server
+    restart: always
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      DATABASE_URL: "file:./prisma/dev.db"
+      JWT_SECRET: "tripmate-jwt-super-secret-key-production-ready"
+      JWT_EXPIRES_IN: "7d"
+      CLIENT_URL: "http://localhost:5173"
+      GEMINI_API_KEY: ""
+      USE_RAZORPAY: "false"
+    ports:
+      - "5000:5000"
+    volumes:
+      - server_data:/app/prisma
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: tripmate-client
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+
+volumes:
+  pgdata:
+  server_data:

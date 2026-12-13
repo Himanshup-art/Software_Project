@@ -1,0 +1,302 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────────
+
+enum Role {
+  TRAVELER
+  ADMIN
+}
+
+enum ComponentCategory {
+  ACCOMMODATION
+  TRANSPORT
+  ACTIVITY
+  OTHER
+}
+
+enum SavedItemType {
+  DESTINATION
+  PACKAGE
+  ITINERARY
+}
+
+enum TravelType {
+  SOLO
+  COUPLE
+  GROUP
+}
+
+enum ItineraryStatus {
+  DRAFT
+  SAVED
+}
+
+enum BookingStatus {
+  DRAFT
+  PENDING_PAYMENT
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NET_BANKING
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+// ─── Models ─────────────────────────────────────────────────────────────────────
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  role      Role     @default(TRAVELER)
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  savedItems    SavedItem[]
+  itineraries   Itinerary[]
+  bookings      Booking[]
+  reviews       Review[]
+  notifications Notification[]
+}
+
+model Destination {
+  id            Int      @id @default(autoincrement())
+  name          String
+  slug          String   @unique
+  description   String
+  region        String
+  country       String
+  image         String
+  gallery       Json
+  attractions   Json
+  weather       Json?
+  rating        Float    @default(0)
+  reviewCount   Int      @default(0)
+  startingPrice Int
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  packages   Package[]
+  savedItems SavedItem[]
+  itineraries Itinerary[]
+  bookings   Booking[]
+  reviews    Review[]
+}
+
+model Package {
+  id                 Int       @id @default(autoincrement())
+  destinationId      Int
+  title              String
+  slug               String    @unique
+  description        String
+  duration           Int
+  inclusions         Json
+  exclusions         Json
+  basePrice          Int
+  discountPercent    Int       @default(0)
+  discountValidUntil DateTime?
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  destination Destination        @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  components  PackageComponent[]
+  savedItems  SavedItem[]
+  bookings    Booking[]
+  reviews     Review[]
+}
+
+model PackageComponent {
+  id          Int               @id @default(autoincrement())
+  packageId   Int
+  category    ComponentCategory
+  name        String
+  description String
+  price       Int
+  isDefault   Boolean
+  options     Json
+  sortOrder   Int
+
+  package Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model SavedItem {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  destinationId Int?
+  packageId     Int?
+  itineraryId   Int?
+  type          SavedItemType
+  createdAt     DateTime     @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  package     Package?     @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  itinerary   Itinerary?   @relation(fields: [itineraryId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, destinationId, type])
+  @@unique([userId, packageId, type])
+  @@unique([userId, itineraryId, type])
+}
+
+model Itinerary {
+  id            Int             @id @default(autoincrement())
+  userId        Int
+  title         String
+  travelType    TravelType
+  budget        Int
+  groupSize     Int             @default(1)
+  totalCost     Int
+  destinationId Int?
+  status        ItineraryStatus @default(DRAFT)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination Destination?  @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  days        ItineraryDay[]
+  savedItems  SavedItem[]
+  bookings    Booking[]
+}
+
+model ItineraryDay {
+  id          Int    @id @default(autoincrement())
+  itineraryId Int
+  dayNumber   Int
+  title       String
+  activities  Json
+  stay        String
+  transport   String
+  dayCost     Int
+
+  itinerary Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id                 Int           @id @default(autoincrement())
+  bookingRef         String        @unique
+  userId             Int
+  packageId          Int?
+  itineraryId        Int?
+  destinationId      Int
+  travelType         TravelType
+  status             BookingStatus @default(DRAFT)
+  travelDate         DateTime
+  returnDate         DateTime
+  travelerCount      Int
+  roomType           String?
+  totalPrice         Int
+  lockedPrice        Int
+  cancellationReason String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package     Package?              @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  itinerary   Itinerary?            @relation(fields: [itineraryId], references: [id], onDelete: SetNull)
+  destination Destination           @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  travelers   BookingTraveler[]
+  statusHistory BookingStatusHistory[]
+  payments    Payment[]
+  review      Review?
+}
+
+model BookingTraveler {
+  id        Int    @id @default(autoincrement())
+  bookingId Int
+  name      String
+  age       Int
+  gender    String
+  idType    String?
+  idNumber  String?
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model BookingStatusHistory {
+  id         Int      @id @default(autoincrement())
+  bookingId  Int
+  fromStatus String?
+  toStatus   String
+  changedBy  Int
+  changedAt  DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id              Int           @id @default(autoincrement())
+  bookingId       Int
+  amount          Int
+  method          PaymentMethod
+  status          PaymentStatus @default(PENDING)
+  transactionId   String        @unique
+  idempotencyKey  String        @unique
+  gatewayResponse Json?
+  createdAt       DateTime      @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  bookingId     Int      @unique
+  destinationId Int?
+  packageId     Int?
+  rating        Int
+  comment       String
+  isHidden      Boolean  @default(false)
+  hideReason    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking     Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  package     Package?     @relation(fields: [packageId], references: [id], onDelete: SetNull)
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  type        String
+  title       String
+  message     String
+  isRead      Boolean  @default(false)
+  referenceId String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
