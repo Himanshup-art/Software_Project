@@ -47,11 +47,17 @@ export default function Login() {
 
     setLoading(true);
     try {
-      await login(form.email, form.password);
-      toast.success('Welcome back!');
-      navigate(returnUrl, { replace: true });
+      const data = await login({ email: form.email, password: form.password });
+      const role = data?.user?.role;
+      if (returnUrl === '/' && role === 'ADMIN') {
+        navigate('/admin', { replace: true });
+      } else if (returnUrl === '/' && role === 'TOUR_GUIDE') {
+        navigate('/guide', { replace: true });
+      } else {
+        navigate(returnUrl, { replace: true });
+      }
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Login failed. Please try again.');
+      // AuthContext already displays the error toast
     } finally {
       setLoading(false);
     }
@@ -128,17 +134,31 @@ export default function Login() {
         </form>
 
         {/* Demo Credentials */}
-        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-gray-700 space-y-1">
-          <p className="mb-1 font-semibold text-blue-800">Demo Credentials (Agency & Traveler)</p>
-          <p>
-            <span className="font-medium">Agency Admin:</span> admin@tripmate.com / Admin@123
-          </p>
-          <p>
-            <span className="font-medium">Tour Guide:</span> guide@tripmate.com / Guide@123
-          </p>
-          <p>
-            <span className="font-medium">Traveler:</span> user@tripmate.com / User@123
-          </p>
+        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-gray-700 space-y-2">
+          <p className="font-semibold text-blue-800">Demo Credentials (Click to auto-fill)</p>
+          <div className="flex flex-col gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setForm({ email: 'admin@tripmate.com', password: 'Admin@123' })}
+              className="text-left hover:text-blue-700 underline-offset-2 hover:underline"
+            >
+              <span className="font-semibold">Agency Admin:</span> admin@tripmate.com / Admin@123
+            </button>
+            <button
+              type="button"
+              onClick={() => setForm({ email: 'guide@tripmate.com', password: 'Guide@123' })}
+              className="text-left hover:text-blue-700 underline-offset-2 hover:underline"
+            >
+              <span className="font-semibold">Tour Guide:</span> guide@tripmate.com / Guide@123
+            </button>
+            <button
+              type="button"
+              onClick={() => setForm({ email: 'user@tripmate.com', password: 'User@123' })}
+              className="text-left hover:text-blue-700 underline-offset-2 hover:underline"
+            >
+              <span className="font-semibold">Traveler:</span> user@tripmate.com / User@123
+            </button>
+          </div>
         </div>
 
         {/* Register Link */}
