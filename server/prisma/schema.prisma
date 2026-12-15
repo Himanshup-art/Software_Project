@@ -11,6 +11,7 @@ datasource db {
 
 enum Role {
   TRAVELER
+  TOUR_GUIDE
   ADMIN
 }
 
@@ -71,11 +72,13 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  savedItems    SavedItem[]
-  itineraries   Itinerary[]
-  bookings      Booking[]
-  reviews       Review[]
-  notifications Notification[]
+  savedItems       SavedItem[]
+  itineraries      Itinerary[]
+  bookings         Booking[]
+  assignedBookings Booking[]         @relation("GuideAssignedBookings")
+  reviews          Review[]
+  notifications    Notification[]
+  guideUpdates     TourGuideUpdate[]
 }
 
 model Destination {
@@ -98,9 +101,10 @@ model Destination {
 
   packages   Package[]
   savedItems SavedItem[]
-  itineraries Itinerary[]
-  bookings   Booking[]
-  reviews    Review[]
+  itineraries  Itinerary[]
+  bookings     Booking[]
+  reviews      Review[]
+  guideUpdates TourGuideUpdate[]
 }
 
 model Package {
@@ -208,11 +212,13 @@ model Booking {
   totalPrice         Int
   lockedPrice        Int
   cancellationReason String?
+  assignedGuideId    Int?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 
-  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  package     Package?              @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedGuide User?                 @relation("GuideAssignedBookings", fields: [assignedGuideId], references: [id], onDelete: SetNull)
+  package       Package?              @relation(fields: [packageId], references: [id], onDelete: SetNull)
   itinerary   Itinerary?            @relation(fields: [itineraryId], references: [id], onDelete: SetNull)
   destination Destination           @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   travelers   BookingTraveler[]
@@ -299,4 +305,17 @@ model AuditLog {
   details   Json?
   ipAddress String?
   createdAt DateTime @default(now())
+}
+
+model TourGuideUpdate {
+  id            Int      @id @default(autoincrement())
+  guideId       Int
+  destinationId Int
+  title         String
+  updateType    String   @default("ADVISORY")
+  message       String
+  createdAt     DateTime @default(now())
+
+  guide       User        @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
 }

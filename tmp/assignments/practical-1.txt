@@ -1,0 +1,134 @@
+PAGE 1
+ 
+ 
+PRACTICAL NO. 01 
+Process Model Identification and Justification 
+ 
+TRIPMATE — Smart Travel Planning and Booking System 
+ 
+Student Roll / PRN 
+Purab Sharma 202401040289 
+Himanshu Patil 202401040328 
+Vaishnavi Kharpase 202401040349 
+ 
+ 
+ 
+PAGE 2
+ 
+ 
+1. Scenario Overview 
+TripMate is a personalized travel-planning and booking platform. Users can discover destinations, select 
+Solo/Couple/Group travel, set a budget, choose ready-made packages or build a custom trip, customize 
+accommodation/transport/activities, split estimated group expenses, generate a personalized itinerary, and 
+complete bookings and payments. Administrators manage destinations, packages, pricing and bookings. 
+2. Core System Requirements 
+2.1 Functional Requirements 
+ID Requirement 
+FR1 User registration/login and role-based access. 
+FR2 Destination search and filtering by preferences, budget and travel type. 
+FR3 Select Solo, Couple or Group travel and set preferred budget. 
+FR4 Display ready-made packages with details and pricing. 
+FR5 Customize accommodation, transportation, activities and other package components. 
+FR6 Create a fully custom trip when a ready-made package is not suitable. 
+FR7 Generate and edit a personalized day-wise itinerary using budget, duration and interests. 
+FR8 Recalculate estimated trip cost when trip components change. 
+FR9 Calculate estimated per-person expense for Group trips. 
+FR10 Create/manage bookings and process supported online payments. 
+FR11 View saved trips, bookings and itineraries; submit eligible reviews. 
+FR12 Admin manages destinations, packages, prices, bookings and reviews. 
+ 
+2.2 Non-Functional Requirements 
+Category Requirement 
+Performance 
+Normal interactive operations should respond within about 3 
+seconds; AI planning should provide a result or visible progress 
+within about 10 seconds under normal load. 
+Security Authentication, authorization, secure password storage and HTTPS protect user and transaction-related data. 
+Reliability Confirmed booking/payment records must not be lost or duplicated. 
+Usability Simple, responsive interface for supported desktop and mobile browsers. 
+Availability High availability except during planned maintenance. 
+Maintainability Major modules should remain modular and independently testable. 
+Scalability Support growth in users, destinations, packages and transactions. 
+ 
+PAGE 3
+ 
+ 
+3. Constraints 
+• Internet connectivity is required for the web application and external services. 
+• Travel, package and destination information must be maintained and may change over time. 
+• Payment processing depends on an external payment gateway when enabled. 
+• Weather and map information may depend on external APIs. 
+• Booking and payment operations must preserve transaction consistency and prevent duplicate submissions. 
+• Traveler and payment-reference data must be protected by security and access controls. 
+• The system must support the intended desktop and mobile browser environments. 
+4. Appropriate Software Process Model — Agile 
+Agile is selected for TripMate because the platform contains several modules that can be developed, tested and 
+refined incrementally: destination search, AI trip planning, package customization, booking, payment, trip 
+management and administration. 
+4.1 Justification 
+• Requirements can evolve after feedback from travelers and administrators. 
+• Features can be delivered in small increments instead of waiting for the entire system. 
+• Continuous testing is important for cost calculation, booking and payment workflows. 
+• User feedback can refine itinerary generation and package customization in later iterations. 
+• New destinations, packages and activities can be added or modified without redesigning the whole 
+development process. 
+• Early delivery of core features reduces development risk. 
+4.2 Why Agile Instead of Waterfall? 
+Waterfall assumes relatively stable requirements and makes substantial late changes more difficult. TripMate 
+benefits from iterative refinement, frequent feedback and incremental delivery, so Agile is a better fit for the 
+stated requirements. 
+5. Software Requirements Specification (SRS) 
+5.1 Purpose 
+This SRS defines the required behaviour of TripMate and provides a baseline for design, implementation and 
+testing. It covers travel discovery, personalized planning, package customization, group budgeting, booking, 
+payment and trip management. 
+5.2 Scope 
+TripMate covers destination discovery, ready-made and custom trip planning, budget estimation, AI itinerary 
+generation, group expense splitting, package customization, booking, online payment and post-booking trip 
+management. Admin functions cover destination, package, price, booking and review management. 
+5.3 Main Users 
+• Traveler — searches, plans, customizes, books and manages trips. 
+• Group Traveler — additionally uses group expense splitting. 
+• Returning Traveler — accesses saved trips, bookings and reviews. 
+PAGE 4
+ 
+ 
+• Admin — manages travel content, prices and bookings. 
+• External Payment/Weather/Maps Services — provide integrated functions where configured. 
+5.4 Major System Modules 
+Module Responsibility 
+Destination Search Engine Search, filter and display destination information. 
+AI Trip Planner Generate/edit personalized itineraries and estimated costs. 
+Package & Booking Module Display/customize packages and create bookings. 
+Payment Processing Gateway Handle payment attempts and confirmation status. 
+Trip Management Dashboard Manage saved trips, bookings, itineraries and reviews. 
+Admin Management Console Manage destinations, packages, pricing, bookings and reviews. 
+ 
+5.5 Key Interfaces 
+• User/Web Client ↔ TripMate: search, planning, booking and dashboard requests. 
+• TripMate ↔ External APIs: payment, weather and map data where configured. 
+• TripMate ↔ Trip Data Store: users, trips, packages, bookings and payment references. 
+• Admin ↔ TripMate: content, pricing, booking and review management. 
+6. Existing TripMate Diagrams 
+These three diagrams were already created for TripMate and are included as the SRS/system-analysis diagrams 
+for this submission. No additional diagram is necessary for Practical 01; the course syllabus assigns the other 
+UML diagrams to later practicals. 
+6.1 Requirement Diagram 
+ 
+
+PAGE 5
+ 
+ 
+6.2 Context Diagram 
+ 
+
+PAGE 6
+ 
+ 
+6.3 Level-1 Data Flow Diagram 
+ 
+ 
+7. Conclusion 
+TripMate requires a flexible, iterative development approach because its planning, personalization, 
+customization and booking features can be refined through feedback. Agile is therefore selected. The core 
+requirements, constraints and SRS provide the baseline for the later UML and architecture practicals. 

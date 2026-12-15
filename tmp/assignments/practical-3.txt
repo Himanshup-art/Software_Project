@@ -1,0 +1,191 @@
+PAGE 1
+Assignment 3 
+TripMate – Smart Travel Planning and Booking System 
+Student PRN 
+Purab Sharma 202401040289 
+Himanshu Patil 202401040328 
+Vaishnavi Kharpase 202401040349 
+ 
+1. Executive Summary & Project Introduction 
+This document presents the complete architectural specification and formal structural design for 
+TripMate: Smart Travel Planning and Booking System. TripMate is an enterprise-scale, multi-tier 
+software system crafted to deliver seamless trip coordination, multi-provider booking logic, itinerary 
+building, automated payment validation, and localized services such as maps and real-time weather 
+analytics. To ensure an elastic, extensible, and high-performance system, the engineering architecture is 
+modeled across three distinct view horizons: logical structure, system-level deployment topography, and 
+package isolation layers. 
+2. UML Notations 
+Unified Modeling Language (UML) serves as the standard notation system for object-oriented analysis 
+and design. Below are structural reference matrices describing the concrete semantic definition of all 
+notations leveraged across the architectural maps. 
+2.1 Class Diagram Notations 
+UML Element Component Visual / Symbolic Notation Concrete Architectural 
+Description 
+Class Schema Frame Three-partition bounding 
+rectangle 
+Top compartment encapsulates 
+Class identifier; middle lists 
+strict variables (Attributes); 
+bottom maps executable 
+functional signatures 
+(Methods). 
+PAGE 2
+Private Access Level Minus character symbol (-) Enforces rigorous 
+encapsulation. Denotes that the 
+specified structural attribute or 
+routine is hidden and accessible 
+strictly within the bounding 
+scope of its parent object 
+definition. 
+Public Access Level Plus character symbol (+) Exposes an operational variable 
+or routine widely, allowing 
+execution by any valid exterior 
+instantiation context or calling 
+mechanism. 
+Association Vector Solid connection line segment Models a structural entity 
+relationship mapping instance 
+linkage across two distinct 
+domain model boundaries. 
+Often enhanced with 
+conceptual titles (e.g., 
+'browses', 'selects', 'offers'). 
+Multiplicity Metrics Numeric expressions or 
+boundaries (e.g., 1, 0..*, *) 
+Identifies instance lower and 
+upper boundaries. Restricts 
+exactly how many individual 
+object records can link cleanly 
+across an association line 
+frame. 
+ 
+2.2 Deployment Diagram Notation Dictionary 
+UML Element Component Visual / Symbolic Notation Concrete Architectural 
+Description 
+Hardware / Node Element Three-dimensional box 
+structure 
+Models a physical server 
+processing array, local desktop 
+machine, remote handheld 
+device container, or abstract 
+virtualization infrastructure tier. 
+PAGE 3
+Execution Runtime Frame Inner bounded container with 
+standard stereotype 
+Models the execution 
+environment layer running 
+inside a primary node block 
+(e.g., Application Runtime 
+Container, Database Engine 
+Core). 
+Software / Artifact Component Document document block 
+with specific stereotype label 
+Represents an immutable, 
+deployable digital component 
+module, built library 
+framework, compiled binary, or 
+code repository file. 
+Communication Network 
+Pathway 
+Solid connector line joining 
+node frames 
+Specifies explicit physical or 
+logical network links running 
+between system nodes. 
+Annotated with runtime 
+protocols (e.g., HTTPS, REST 
+API, SQL/JDBC). 
+ 
+2.3 Package Diagram Notation Dictionary 
+UML Element Component Visual / Symbolic Notation Concrete Architectural 
+Description 
+System Package Unit Tabbed folder structure shape Groups closely associated code 
+artifacts, functional 
+components, logic interfaces, or 
+nested models to establish tight 
+modular tracking. 
+Layer Dependency Vector Dashed structural pointer line 
+arrow 
+Declares that the source 
+package group relies on the 
+targeted package block to 
+successfully compile, execute, 
+or resolve bindings. 
+Usage Stereotype Label Stereotype keyword indicator 
+text inside arrows 
+Refines the architectural 
+dependency relationship rule. 
+Declares exactly how the 
+PAGE 4
+layered frameworks execute or 
+access elements. 
+3. Structural Project Artifacts & Diagram Architectural Analysis 
+3.1 Class Diagram 
+ 
+The domain model maps nine core classes, forming the data model and object interactions supporting 
+travel orchestration workflows: 
+•  User: Encapsulates identity characteristics (userId, name, email, phone) and exposes public logic 
+routines (+browseDestinations(), +register(), +saveTrip(), +login(), +booking(), +Pay()) to orchestrate 
+all platform engagement. 
+•  Destination: Represents physical travel locations (destid, name, location, description) queried 
+through system search routines (+getDetails(), +Search()). Linked as a target target of User search 
+workflows. 
+•  TravelPackage: Pre-packaged options mapped by standard parameters (packageId, title, price, 
+duration) supporting calculations like discount rules via (+calculateDiscountedPrice(), +confirm()). 
+
+PAGE 5
+•  TripPlan: Dynamic trip instances managed by travelers (planid, startDate, endDate, budget, 
+interests) with specialized path generation methods (+generataltinerary(), +modifyitinerary()). 
+•  Booking: Captures transactional tracking details (bookingId, bookingdate, status, travellercount) 
+and structural operations (+confirmBooking(), +book()). 
+•  Payment: Enforces transactional integrity (paymentId, amount, payment_method, payment_status) 
+using validation engines (+processPayment(), +verifyPayment()). 
+•  Review: Stores user feedback (reviewid, rating, comment, commentdate) and user validation 
+mechanisms (+submitReview(), +edit()). 
+•  TourGuideUpdate: Managed notifications (updateId, message, timestamp) distributed via 
+(+postUpdate()) to provide guidance points. 
+•  Admin: Privileged entities (adminid, name, email) controlling data sanity via administrative 
+interfaces (+manageDestinations(), +manageReviews()). 
+3.2 Deployment Diagram 
+ 
+ 
+The Deployment Diagram formalizes the multi-tier physical topology of TripMate, defining hardware 
+boundaries, execution runtimes, software components, and inter-node networking protocols: 
+•  Client Device Tier: Hardware host container supporting end-users (Traveler, Admin, Tour Guide). 
+Operates an execution runtime instance Web Browser that compiles and processes the web interface. 
+
+PAGE 6
+•  Web Client Node: Dedicated serving node containing the compiled UI build output (TripMate 
+Frontend artifact). Exposes Web Interface routines, Login/Registration, Destination Search, Trip 
+Planning, and Booking interfaces via inbound secure HTTPS streams. 
+•  Application Server Tier: The centralized computing hub running an execution runtime instance 
+(Application Runtime). It runs the compiled core application (TripMate Backend artifact) managing 
+specialized logic subsystems: Controllers & DTOs, User Management, Destination Management, 
+Itinerary Planning, Package Management, Booking Management, Payment Integration, Post-booking 
+Management, Review & Rating, Admin Management, and Tour Guide Management. 
+•  Database Server Tier: Dedicated state management machine running a Database Runtime instance 
+containing the TripMate Database schema artifact. Persists operational entity data stores for Users, 
+Destinations, Travel Packages, Bookings, Payments, and Reviews, communicating with the 
+Application Server over optimized SQL/JDBC transport channels. 
+•  External Enterprise Services Integration: Interacts via standard API network links with third-
+party providers: Payment Gateway (managing UPI, Card, Net Banking, and Callback hooks via 
+HTTPS Payment API) and Maps & Location API / Weather API (delivering mapping layout engines 
+and localized forecasts via REST API protocols). 
+3.3 Modular Layer Isolation - System Package Diagram 
+ 
+ 
+The Package Diagram isolates concerns into four distinct conceptual architectural tiers connected through 
+strict unidirectional usage constraints: 
+•  Presentation Layer: Houses the Web Interface module, serving as the front face of the solution. It 
+relies on the Application Layer to pipe incoming visual requests downward. 
+•  Application Layer: Acts as the API gateway interface. It groups Controllers and Data Transfer 
+Objects (DTOs) into isolated blocks to transform parameters before triggering business services. 
+
+PAGE 7
+•  Business Layer: The central engine housing decoupled functional modules: User Management, 
+Destination Management, Itinerary Planning, Package Management, Booking Management, Payment 
+Integration, Post-booking Management, Review & Rating, Admin Management, and Tour Guide 
+Management. This structure isolates business mutations from database implementation choices. 
+•  Data Access Layer & External Services: Contains lower infrastructure units (Repositories, 
+Database engines). It manages low-level data interactions and routes external partner communication 
+to third-party endpoints (Payment Gateway, Maps and Location API, Weather API) using strict 
+interface rules. 

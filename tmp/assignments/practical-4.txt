@@ -1,0 +1,154 @@
+PAGE 1
+Assignment 4 
+Tripmate 
+Smart Travel Planning and Booking System  
+System Architecture and Design using UML 
+Student PRN 
+Purab Sharma 202401040289 
+Himanshu Patil 202401040328 
+Vaishnavi Kharpase 202401040349 
+PAGE 2
+1. Introduction 
+This document presents the UML Component, Composite Structure, Deployment and Package 
+Diagrams for TripMate – Smart Travel Planning and Booking System. Together they describe 
+the architecture of TripMate: its components, the internal parts of its backend, the nodes and 
+artifacts on which it is deployed, and the packages that organise its design. 
+2. UML Notations of Component Diagram 
+A Component Diagram shows the major components of a system and the interfaces through 
+which they are connected. 
+Notation Meaning and use in TripMate 
+Component («Component») A modular, replaceable part of the system, e.g. Destination 
+Discovery or Booking Management. 
+Provided interface (lollipop) A service a component offers, e.g. UI SERVICES offered by the 
+Application Controller. 
+Required interface (socket) A service a component needs from another component. 
+Dependency (dashed arrow) One element uses another, e.g. components using the Tripmate 
+Database. 
+External component 
+(«external») 
+A service outside the system boundary, e.g. Weather API. 
+Database (cylinder) A data store, i.e. the Tripmate Database. 
+ 
+3. Component Diagram 
+ 
+
+PAGE 3
+4. Explanation of Component Diagram 
+Key components: Web User Interface, API / Application Controller, Authentication & User 
+Management, Destination Discovery, AI Trip Planner, Package Management, Booking 
+Management, Payment Integration, Post-Booking Management, Review & Rating 
+Management, Admin Management, Tour Guide Management and the Tripmate Database. 
+Connections: The Web User Interface uses the UI SERVICES interface of the API / 
+Application Controller, which routes requests to the functional components through their 
+interfaces. Payment Integration is linked to Booking Management through a required interface. 
+Payment Integration, Post-Booking Management, Review & Rating Management, Admin 
+Management and Tour Guide Management depend on the Tripmate Database. The controller 
+and Booking Management depend on the external services shown on the right. 
+5. UML Notations of Composite Structure Diagram 
+A Composite Structure Diagram shows the internal parts of a classifier and how those parts 
+communicate. 
+Notation Meaning and use in TripMate 
+Classifier («component») The element whose internal structure is shown: 
+TripmateApplicationBackend. 
+Part (name : Type) An internal element, e.g. userManager : UserManagement. 
+Port (small square) An interaction point, e.g. requestPort on the backend. 
+Provided / required interface Lollipop for an offered service (IRequest); socket for a needed 
+service (e.g. Payment Gateway). 
+Connector (line) Links ports of parts; a delegation connector passes requests from 
+the outer port to an inner part. 
+ 
+PAGE 4
+6. Composite Structure Diagram 
+ 
+7. Explanation of Composite Structure Diagram 
+Classifier: TripmateApplicationBackend, which offers the IRequest interface through 
+requestPort. 
+Internal parts: apiController : APIController, userManager : UserManagement, 
+destinationManager : DestinationDiscovery, itineraryPlanner : AITripPlanner, 
+packageManager : PackageManagement, bookingManager : BookingManagement, 
+postBookingManager : PostBookingManagement, reviewManager : 
+ReviewRatingManagement, adminManager : AdminManagement, guideManager : 
+TourGuideManagement, paymentAdapter : PaymentIntegration and dataAccess : DataAccess. 
+Connections: requestPort is connected to apiController, which is connected to the manager 
+parts. The manager parts are connected to dataAccess, which connects to the Tripmate 
+Database through a required interface. bookingManager has required interfaces to the Weather 
+API and the Maps and Location API, and paymentAdapter has a required interface to the 
+Payment Gateway. 
+
+PAGE 5
+8. UML Notations of Deployment Diagram 
+A Deployment Diagram shows the nodes on which software runs, the artifacts deployed on 
+them and the connections between nodes. 
+Notation Meaning and use in TripMate 
+Node («device») A physical machine: Client Device, Web Client, Application 
+Server, Database Server. 
+Execution environment 
+(«executionEnvironment») 
+Software that runs artifacts inside a node: Web Browser, 
+Application Runtime, Database Runtime. 
+Artifact («artifact») A deployed unit: TripMate Frontend, TripMate Backend, 
+TripMate Database. 
+Communication path (labelled 
+arrow) 
+A link between nodes with its protocol, e.g. HTTPS, REST API / 
+JSON, SQL / JDBC. A dashed arrow shows the payment 
+callback. 
+External system («external 
+system») 
+A third-party system: Payment Gateway, Maps and Location API 
+& Weather API. 
+ 
+9. Deployment Diagram 
+ 
+
+PAGE 6
+10. Explanation of Deployment Diagram 
+Node Execution environment Artifact 
+Client Device Web Browser – 
+Web Client – TripMate Frontend 
+Application Server Application Runtime TripMate Backend 
+Database Server Database Runtime TripMate Database 
+Payment Gateway (external) – – 
+Maps and Location API & Weather 
+API (external) 
+– – 
+ 
+Connections: The Client Device connects to the Web Client over HTTPS. The Web Client 
+connects to the Application Server using HTTPS / REST API / JSON. The Application Server 
+connects to the Database Server using SQL / JDBC, to the Payment Gateway using HTTPS / 
+Payment API, and to the Maps and Location API & Weather API using HTTPS / REST API. 
+The Payment Gateway sends a payment callback (webhook) back to the Application Server. 
+11. UML Notations of Package Diagram 
+A Package Diagram groups the elements of a system into packages and shows the dependencies 
+between them. 
+Notation Meaning and use in TripMate 
+Package («package») A group of related elements, e.g. Business Layer. 
+Nested package A package inside another package, e.g. Controllers inside 
+Application Layer. 
+Dependency (dashed arrow, 
+«uses») 
+The package at the tail uses the package at the arrowhead; a two-
+headed arrow means each uses the other. 
+PAGE 7
+12. Package Diagram 
+ 
+13. Explanation of Package Diagram 
+Package Contains 
+Presentation Layer Web Interface 
+Application Layer Controllers, DTOs 
+Business Layer User Management, Destination Management, Itinerary Planning, 
+Package Management, Booking Management, Payment Integration, 
+Post-Booking Management, Review & Rating, Admin 
+Management, Tour Guide Management 
+Data Access Layer Repositories, Database 
+External Services Payment Gateway, Maps and Location API, Weather API 
+ 
+Connections: The Presentation Layer uses the Application Layer, which uses the Business 
+Layer. The Business Layer uses both the Data Access Layer and the External Services package. 
+The Data Access Layer and External Services are connected by a two-way dependency. 
+14. Conclusion 
+The Component Diagram identified the main components of TripMate and their interfaces. The 
+Composite Structure Diagram showed the internal parts of the backend and how they connect. 
+The Deployment Diagram showed the nodes, artifacts and connections used to run the system, 
+and the Package Diagram showed its layered organisation and the uses dependencies between 
+packages. 

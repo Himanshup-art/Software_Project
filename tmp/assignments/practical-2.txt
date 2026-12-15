@@ -1,0 +1,205 @@
+PAGE 1
+ 
+Practical 2 
+TRIPMATE 
+Smart Travel Planning and Booking System 
+ 
+Use Case Analysis and Use Case Diagram 
+ 
+ 
+ 
+Student Roll / PRN 
+Purab Sharma 202401040289 
+Himanshu Patil 202401040328 
+Vaishnavi Kharpase 202401040349 
+PAGE 2
+ 
+1. Project Overview 
+TripMate is a web-based travel planning and booking platform designed to bring destination discovery, 
+personalized trip planning, package comparison, booking, payment, and post-booking management into one 
+integrated system. The platform also provides dedicated operations for administrators and tour guides. 
+The following use-case analysis is prepared from the TripMate AEIOU Sheet, the TripMate SRS, and the 
+existing UML material supplied for the project. The project name used throughout this document is TripMate – 
+Smart Travel Planning and Booking System. 
+2. Actors / Users 
+An actor is a user or external system that interacts with TripMate to achieve a specific goal. The project 
+contains the following actors. 
+Actor Detailed Description 
+User General traveler role. Browses destinations, searches for trips, uses the trip planner, saves trips, books packages, makes payments, and provides reviews. 
+Solo Traveler A specialized type of User who plans and books an individual trip. The UML model represents Solo Traveler as a specialization of User. 
+Group Organizer 
+A specialized type of User who organizes trips for friends, classmates, colleagues, or other 
+groups and can share itinerary or booking details. The UML model represents Group Organizer 
+as a specialization of User. 
+Admin Platform administrator who manages destinations, travel packages, prices, bookings, user reviews, and other platform content from the administrative side. 
+Tour Guide Operational user who views assigned trips and tourist details and can add local information such as closed attractions, weather alerts, and local events. 
+Payment Gateway External system that processes online payments such as UPI, card, and net banking and returns payment status to TripMate. 
+ 
+3. Use Cases 
+A use case represents a goal-oriented function performed through the TripMate system. The use cases below 
+combine the functions specified in the SRS and the functions shown in the supplied UML use-case model. 
+ID Use Case Primary Actor(s) Detailed Description 
+UC-01 Login User Allows a user to authenticate and enter the TripMate platform before using account-related features. 
+UC-02 Search Destination User Allows users to search for destinations and filter choices using factors such as budget, travel type, dates, and interests. 
+UC-03 View Destination Details User 
+Displays destination information such as description, 
+attractions, hotel options, reviews, location, and weather 
+information. 
+UC-04 Save Trip User Allows a user to save a destination or trip for later consideration. 
+PAGE 3
+ 
+UC-05 View Saved Trips User Allows users to access destinations or trips saved previously from their account. 
+UC-06 Use AI Trip Planner User 
+Generates a personalized, day-wise itinerary using inputs such 
+as budget, number of days, and interests. The generated plan 
+can contain activities, suggested stays, local travel options, 
+and estimated cost. 
+UC-07 Select Travel Package User 
+Allows the user to examine and select a suitable travel 
+package after planning the trip, considering package details, 
+duration, inclusions, and cost. 
+UC-08 Book Trip User 
+Confirms a selected package by entering traveler details, 
+choosing room type where applicable, specifying the number 
+of travelers, and confirming the travel date. 
+UC-09 Make Payment User / Payment Gateway Processes payment for a confirmed booking through supported methods such as UPI, credit/debit card, or net banking. Payment status is returned to TripMate. 
+UC-10 View Booking Summary User / Admin 
+Displays booking information and confirmation details. For the 
+traveler this includes booking details and confirmation; 
+administrators can view booking information for management 
+purposes. 
+UC-11 Rate / Review User Allows a traveler to provide ratings and comments for destinations, packages, or tour guides after the trip. 
+UC-12 Manage Destinations Admin 
+Allows the administrator to add and maintain destination 
+information, including destination descriptions and related 
+travel information. 
+UC-13 Manage Packages Admin 
+Allows the administrator to add packages and update package 
+information such as price, duration, hotel inclusion, and 
+activities. 
+UC-14 Manage Bookings Admin Allows the administrator to view and manage bookings made through the platform. 
+UC-15 Manage Reviews Admin Allows the administrator to manage user reviews as part of platform administration. 
+UC-16 View Assigned Trips Tour Guide Allows a tour guide to view the trips assigned to them and access related trip information. 
+UC-17 View Tourist Details Tour Guide Allows the tour guide to view information about tourists associated with assigned trips. 
+UC-18 Add Local Updates Tour Guide 
+Allows tour guides to provide operational updates such as 
+closed attractions, weather alerts, and local events that can be 
+shown to travelers. 
+ 
+4. Associations 
+An association is a communication relationship between an actor and a use case. It shows that the actor 
+participates in or initiates that function. 
+Association Meaning in TripMate 
+User — Login The User authenticates to access TripMate account functionality. 
+User — Search Destination The User searches and filters destinations. 
+PAGE 4
+ 
+User — View Destination Details The User opens a destination to inspect attractions, hotels, reviews, and other travel information. 
+User — Save Trip The User saves a destination or trip for later. 
+User — Use AI Trip Planner The User provides trip constraints and requests a personalized itinerary. 
+User — Book Trip The User confirms a package and supplies traveler and booking information. 
+User — Rate / Review The User submits feedback after a trip. 
+Admin — View Booking Summary The Admin accesses booking information for platform management. 
+Admin — Manage Destinations The Admin maintains destination information. 
+Admin — Manage Packages The Admin maintains travel packages and prices. 
+Admin — Manage Bookings The Admin views and manages platform bookings. 
+Admin — Manage Reviews The Admin manages reviews submitted by users. 
+Tour Guide — View Assigned Trips The Tour Guide accesses trips assigned to them. 
+Tour Guide — View Tourist Details The Tour Guide accesses tourist details for assigned trips. 
+Tour Guide — Add Local Updates The Tour Guide provides local operational updates. 
+Payment Gateway — Make Payment The external payment gateway participates in processing the booking payment and returns payment status. 
+ 
+5. Include Relationships 
+An «include» relationship means that the included use case is a required part of the base use case whenever 
+the base behavior is performed. The following include relationships are taken from the supplied TripMate use-
+case model. 
+Include Relationship Detailed Explanation 
+Search Destination «include» Use AI Trip 
+Planner 
+The existing UML model represents trip planning as a behavior reached 
+as part of the destination-discovery/planning flow. After searching for a 
+destination, the user can proceed to personalized trip planning. 
+Use AI Trip Planner «include» Select Travel 
+Package 
+After generating the personalized itinerary, the user proceeds to package 
+selection so that the planned trip can be matched with a bookable 
+package. 
+Book Trip «include» Make Payment 
+The booking flow includes payment processing when the traveler 
+confirms a paid travel package. The payment gateway participates in this 
+transaction. 
+Save Trip «include» View Saved Trips The saved-trip functionality is connected to viewing saved trips so that saved destinations can be retrieved later. 
+ 
+ 
+PAGE 5
+ 
+6. Extend Relationship 
+An «extend» relationship represents optional or conditional behavior that adds to a base use case under a 
+particular condition. The supplied UML model shows one extend relationship. 
+Extend Relationship Detailed Explanation 
+View Booking Summary «extend» Book Trip 
+After a trip is booked, the traveler can view the resulting booking 
+summary/confirmation. The booking summary therefore represents an 
+additional behavior associated with the completed booking flow rather 
+than the core booking action itself. 
+7. Generalization Relationship 
+Generalization represents an 'is-a' relationship in which a specialized actor inherits the common interaction 
+characteristics of a more general actor. 
+Generalization Detailed Explanation 
+Solo Traveler → User Solo Traveler is a specialized form of User. A solo traveler can perform the common traveler activities of the User while planning an individual trip. 
+Group Organizer → User 
+Group Organizer is a specialized form of User. A group organizer retains the 
+common User capabilities and additionally represents the person coordinating a 
+group trip and sharing itinerary or booking details. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+PAGE 6
+ 
+ 
+8. Use Case Diagram 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+PAGE 7
+ 
+9. Relationship Summary 
+Element TripMate Relationship Summary 
+Actors User, Solo Traveler, Group Organizer, Admin, Tour Guide, Payment Gateway 
+Generalization Solo Traveler → User; Group Organizer → User 
+Include Search Destination → Use AI Trip Planner; Use AI Trip Planner → Select Travel Package; Book Trip → Make Payment; Save Trip → View Saved Trips 
+Extend View Booking Summary → Book Trip 
+External interaction Payment Gateway ↔ Make Payment 
+ 
+10. Conclusion 
+The TripMate use-case model represents the complete functional scope of the proposed travel planning and 
+booking system. It covers traveler activities from discovery and personalized planning through package 
+selection, booking, payment, and post-booking feedback, along with administrative management and tour-
+guide operations. The actor generalization, include relationships, and extend relationship clarify how the major 
+functions are organized and how users and external systems interact with TripMate. 

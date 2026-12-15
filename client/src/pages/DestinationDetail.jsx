@@ -11,8 +11,10 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Megaphone,
 } from 'lucide-react';
 import { getDestinationBySlug } from '../api/destinations';
+import { getPublicGuideUpdates } from '../api/guide';
 import { toggleSavedItem } from '../api/savedItems';
 import { formatCurrency } from '../utils/formatCurrency';
 import { useAuth } from '../hooks/useAuth';
@@ -23,6 +25,7 @@ export default function DestinationDetail() {
   const { isAuthenticated } = useAuth();
 
   const [destination, setDestination] = useState(null);
+  const [guideUpdates, setGuideUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
 
@@ -36,6 +39,10 @@ export default function DestinationDetail() {
       const res = await getDestinationBySlug(slug);
       setDestination(res.data);
       setIsSaved(res.data.isSaved);
+      if (res.data?.id) {
+        const updRes = await getPublicGuideUpdates({ destinationId: res.data.id });
+        setGuideUpdates(updRes.data || []);
+      }
     } catch (err) {
       toast.error('Destination not found');
     } finally {
@@ -264,6 +271,37 @@ export default function DestinationDetail() {
               </Link>
             </div>
           </div>
+
+          {/* Live Tour Guide Local Updates */}
+          {guideUpdates.length > 0 && (
+            <div className="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-amber-500" />
+                  Live Tour Guide Advisories
+                </h3>
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                  Agency Verified
+                </span>
+              </div>
+              <div className="space-y-2.5">
+                {guideUpdates.map((u) => (
+                  <div key={u.id} className="p-3 rounded-xl bg-amber-50/50 border border-amber-100 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-gray-900">{u.title}</span>
+                      <span className="text-[10px] font-semibold text-amber-700">
+                        {u.updateType.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <p className="text-gray-600">{u.message}</p>
+                    <span className="text-[10px] text-gray-400 block">
+                      Posted by {u.guide?.name || 'Agency Tour Guide'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Verified Traveler Reviews */}
           <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">

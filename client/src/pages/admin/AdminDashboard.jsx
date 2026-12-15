@@ -27,6 +27,8 @@ import {
   updateBookingStatus,
   getAuditLogs,
   getAllReviews,
+  getTourGuides,
+  assignGuideToBooking,
 } from '../../api/admin';
 import { getDestinations } from '../../api/destinations';
 import { getPackages } from '../../api/packages';
@@ -43,6 +45,7 @@ export default function AdminDashboard() {
   const [destinations, setDestinations] = useState([]);
   const [packages, setPackages] = useState([]);
   const [bookings, setBookings] = useState([]);
+  const [guides, setGuides] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,8 +99,9 @@ export default function AdminDashboard() {
           setPkgForm((prev) => ({ ...prev, destinationId: destRes.data.destinations[0].id }));
         }
       } else if (activeTab === 'bookings') {
-        const res = await getBookings();
+        const [res, guideRes] = await Promise.all([getBookings(), getTourGuides()]);
         setBookings(res.data || []);
+        setGuides(guideRes.data || []);
       } else if (activeTab === 'reviews') {
         const res = await getAllReviews();
         setReviews(res.data || []);
@@ -479,6 +483,7 @@ export default function AdminDashboard() {
                   <th className="p-4">Departure</th>
                   <th className="p-4">Amount</th>
                   <th className="p-4">Status</th>
+                  <th className="p-4">Tour Guide</th>
                   <th className="p-4">Change Status</th>
                 </tr>
               </thead>
@@ -494,6 +499,28 @@ export default function AdminDashboard() {
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_COLORS[b.status]}`}>
                         {b.status}
                       </span>
+                    </td>
+                    <td className="p-4">
+                      <select
+                        value={b.assignedGuideId || ''}
+                        onChange={async (e) => {
+                          try {
+                            await assignGuideToBooking(b.id, e.target.value || null);
+                            toast.success('Tour Guide assigned');
+                            loadTabData();
+                          } catch {
+                            toast.error('Failed to assign guide');
+                          }
+                        }}
+                        className="px-2 py-1 text-[11px] rounded-lg border border-gray-200 bg-white"
+                      >
+                        <option value="">Unassigned</option>
+                        {guides.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.name}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                     <td className="p-4">
                       {/* State transition triggers */}

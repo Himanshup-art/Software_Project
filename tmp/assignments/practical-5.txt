@@ -1,0 +1,123 @@
+PAGE 1
+1 
+Assignment 5 
+Tripmate  
+ Smart Travel Planning and Booking System 
+ 
+Student PRN 
+Purab Sharma 202401040289 
+Himanshu Patil 202401040328 
+Vaishnavi Kharpase 202401040349 
+PAGE 2
+2 
+1. Introduction 
+This document presents the UML State Diagram and UML Activity Diagram for TripMate – Smart 
+Travel Planning and Booking System. The State Diagram explains the different states of a booking 
+during its lifecycle. The Activity Diagram shows the sequence of activities performed by a traveler 
+while searching for a destination, planning a trip, selecting a package and completing a booking. 
+The diagrams are based on the TripMate project requirements, which include destination browsing, trip 
+planning, package comparison and selection, booking, online payment, booking management and post-
+trip reviews. 
+2. UML Notations of State Diagram 
+A State Diagram (also called a State Machine Diagram) represents the states of an object and the 
+transitions that occur when events or conditions change. In this document, the object being modeled is 
+a TripMate booking. 
+Notation Meaning Use in TripMate 
+Initial state (filled circle) Shows where the state machine 
+begins. 
+The booking lifecycle starts when a 
+booking is created. 
+State (rounded rectangle) Represents a condition or stage of 
+an object. 
+Booking Created, Payment Pending 
+and Booking Confirmed. 
+Transition (directed arrow) Shows movement from one state to 
+another. 
+Submitting details moves the 
+booking to payment. 
+Transition label Names the event that triggers a 
+transition. 
+Payment successful, payment 
+unsuccessful or retry payment. 
+Final state (bullseye) Shows completion of the modeled 
+lifecycle. 
+The trip reaches the completed state. 
+3. State Diagram 
+The following State Diagram models the lifecycle of a TripMate booking, starting from booking 
+creation and ending when the trip is completed. It also shows the unsuccessful payment and retry path. 
+ 
+ 
+ 
+
+PAGE 3
+3 
+4. Explanation of State Diagram 
+Initial State: The filled black circle indicates the beginning of the booking lifecycle. 
+Booking Created: The traveler starts the booking process after selecting a travel package. 
+Traveler Details Submitted: The traveler enters the required traveler and booking information. 
+Payment Pending: The booking reaches this state when the traveler proceeds to payment. 
+Payment Failed: This state is reached when the payment is unsuccessful. The traveler can retry the 
+payment. 
+Booking Confirmed: When payment is successful, the booking is confirmed and the system provides 
+confirmation details. 
+Trip Completed: After the travel period is completed, the booking reaches the completed state. 
+Final State: The bullseye symbol indicates the end of the modeled booking lifecycle. 
+5. UML Notations of Activity Diagram 
+ 
+An Activity Diagram represents the workflow of a process. It shows the order of activities, decisions, 
+alternative paths and the beginning and end of a process. 
+Notation Meaning Use in TripMate 
+Initial node (filled circle) Indicates the start of the workflow. Traveler opens TripMate. 
+Action / Activity (rounded rectangle) Represents a task performed in the 
+workflow. 
+Search destination, generate itinerary 
+and make payment. 
+Control flow (arrow) Shows the order in which activities 
+are performed. 
+Connects destination search to 
+viewing details. 
+Decision node (diamond) Branches the workflow based on a 
+condition. 
+Checks itinerary modification or 
+payment success. 
+Guard condition A condition written near a decision 
+flow, commonly in square brackets. 
+[Yes], [No] or [Payment successful]. 
+Final node (bullseye) Indicates the end of the activity flow. Ends the booking workflow. 
+Loop / repeated flow Returns to an earlier activity when a 
+task must be repeated. 
+Traveler edits itinerary or retries 
+payment. 
+PAGE 4
+4 
+6. Activity Diagram 
+ 
+
+PAGE 5
+5 
+7. Explanation of Activity Diagram 
+Start: The process begins when the traveler opens TripMate and logs in. 
+Search Destination: The traveler searches for a destination based on travel requirements. 
+View Destination Details: The system displays destination information, attractions, hotels, reviews 
+and weather details where available. 
+Enter Trip Preferences: The traveler provides details such as budget, number of days and interests. 
+Generate Itinerary: TripMate generates a day-wise itinerary based on the entered preferences. 
+Modify Itinerary?: The traveler decides whether the generated itinerary needs changes. If yes, the 
+traveler edits it and reviews it again. Otherwise, the process continues. 
+Select Travel Package: The traveler selects a suitable travel package after reviewing the plan and 
+available options. 
+Enter Booking Details: The traveler enters the required traveler and booking information. 
+Make Payment: The traveler proceeds to payment using an available method such as UPI, card or net 
+banking. 
+Payment Successful?: The system checks the payment result. If payment fails, the traveler can retry. 
+If it succeeds, the booking is confirmed. 
+Booking Confirmed: The system confirms the booking and provides booking confirmation details. 
+View Booking / Download Itinerary: The traveler can view the booking and download the itinerary 
+through post-booking features. 
+Rate / Review: After the trip, the traveler can submit a rating and review. 
+8. Conclusion 
+Through the State Diagram, I understood how the booking object changes from one state to another 
+during the booking and payment process. The Activity Diagram helped me understand the complete 
+workflow followed by a traveler, from searching for a destination to planning a trip, making payment 
+and viewing booking details. Both diagrams provide a clear understanding of the behavior and working 
+process of the TripMate system. 

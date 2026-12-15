@@ -10,3 +10,6 @@ export const deletePackage = (id) => api.delete(`/admin/packages/${id}`);
 export const updateBookingStatus = (id, status) => api.put(`/bookings/${id}/status`, { status });
 export const getAuditLogs = (params) => api.get('/admin/audit-log', { params });
 export const getAllReviews = () => api.get('/admin/reviews');
+export const getTourGuides = () => api.get('/admin/guides');
+export const assignGuideToBooking = (bookingId, guideId) =>
+  api.put(`/admin/bookings/${bookingId}/assign-guide`, { guideId });

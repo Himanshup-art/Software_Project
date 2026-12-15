@@ -373,6 +373,47 @@ const getAllReviews = async (req, res, next) => {
   }
 };
 
+/**
+ * Get Tour Guides & Assign Tour Guide to Booking (Agency Operations)
+ */
+const getTourGuides = async (req, res, next) => {
+  try {
+    const guides = await prisma.user.findMany({
+      where: { role: 'TOUR_GUIDE' },
+      select: { id: true, name: true, email: true, phone: true },
+      orderBy: { name: 'asc' },
+    });
+    res.json(guides);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const assignGuideToBooking = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { guideId } = req.body;
+
+    const booking = await prisma.booking.update({
+      where: { id: Number(id) },
+      data: { assignedGuideId: guideId ? Number(guideId) : null },
+      include: {
+        assignedGuide: { select: { id: true, name: true, email: true } },
+        destination: { select: { name: true } },
+      },
+    });
+
+    await createAuditLog(req.user.id, 'ASSIGN_TOUR_GUIDE', 'Booking', booking.id, {
+      guideId: guideId ? Number(guideId) : null,
+      bookingRef: booking.bookingRef,
+    }, req.ip);
+
+    res.json(booking);
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getStats,
   createDestination,
@@ -383,4 +424,6 @@ module.exports = {
   deletePackage,
   getAuditLogs,
   getAllReviews,
+  getTourGuides,
+  assignGuideToBooking,
 };

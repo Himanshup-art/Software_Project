@@ -1,0 +1,537 @@
+PAGE 1
+Assignment 7
+ Modeling Complex Interactions with
+Interaction Overview and Timing Diagrams
+ Tripmate
+ Smart Travel Planning and Booking System
+Name
+PRN
+Purab Sharma
+202401040289
+Himanshu Patil
+202401040328
+Vaishnavi Kharpase
+202401040349
+
+PAGE 2
+2
+Contents
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2
+Contents
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3
+1. Introduction
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 4
+2. UML Notations of Interaction Overview Diagram
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5
+3. Interaction Overview Diagram – AI Trip Planning
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 7
+4. Interaction Overview Diagram – Travel Booking and Payment
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 9
+5. UML Notations of Timing Diagram
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+6. Timing Diagram – AI Trip Planning
+  .  .  .  .  .  .  .  .  .  .  . 12
+7. Timing Diagram – Travel Booking and Payment (Payment Successful)
+  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+8. Timing Diagram – Travel Booking and Payment (Payment Failed)
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+9. Conclusion
+
+PAGE 3
+3
+1. Introduction
+This document presents the UML Interaction Overview Diagrams and Timing Diagrams for TripMate
+– Smart Travel Planning and Booking System. In the earlier assignments, the behaviour of the system
+was modeled using State and Activity Diagrams (Assignment 5) and using Sequence and Communication
+Diagrams (Assignment 6). This assignment builds on those diagrams and models the same behaviour at
+two further levels of detail.
+An Interaction Overview Diagram gives a high-level picture of how a complete scenario is put together.
+It looks like an activity diagram, but each step is a complete interaction (a sequence of messages between
+objects), so it shows the order of interactions and the decisions between them without repeating every
+message. A Timing Diagram shows the opposite view: it zooms into the lifelines of the participating
+objects and shows how the state of each object changes over time as messages are exchanged.
+Two important scenarios of TripMate are modeled, as in Assignment 6:
+•  AI Trip Planning – the traveler enters preferences and TripMate generates, displays and (if required)
+modifies a day-wise itinerary.
+•  Travel Booking and Payment – the traveler selects a package, enters traveler details, makes the
+payment and receives either a booking confirmation or a payment error.
+The five diagrams in this document are:
+Figure
+Diagram
+Scenario
+Figure 1
+Interaction Overview Diagram
+AI Trip Planning
+Figure 2
+Interaction Overview Diagram
+Travel Booking and Payment
+Figure 3
+Timing Diagram
+AI Trip Planning
+Figure 4
+Timing Diagram
+Travel Booking and Payment – Payment Successful
+Figure 5
+Timing Diagram
+Travel Booking and Payment – Payment Failed
+The participants (lifelines) used in the diagrams are the same as in Assignment 6: User, WebInterface,
+TripController, DestinationService, AITripPlanner, BookingController, BookingService, PaymentService,
+PaymentGateway and Database. The message names are also taken from the Assignment 6 sequence
+diagrams so that all diagrams stay consistent with each other.
+
+PAGE 4
+4
+2. UML Notations of Interaction Overview Diagram
+An Interaction Overview Diagram (IOD) is a form of activity diagram in which the nodes are interactions.
+It is used to show how several smaller interactions are combined into a larger scenario using control flow,
+decisions, merges and loops. The notations used in this document are explained below.
+Notation
+Meaning
+Use in TripMate
+Frame (with name tab)
+Rectangle that encloses the whole
+diagram and carries the diagram name
+in its top-left tab.
+Encloses each scenario, e.g. “AI Trip
+Planning” and “Travel Booking and
+Payment”.
+Initial node (circle)
+Shows where the flow of the scenario
+begins.
+The traveler starts the trip planning or
+booking scenario.
+Interaction occurrence
+(rectangle with “ref” tag)
+Refers to a complete interaction,
+normally a sequence diagram, that is
+executed at this point of the flow.
+“Get Destination Details”, “Create
+Booking”, “Process Payment”, etc. Each
+one stands for a group of messages from
+the Assignment 6 sequence diagrams.
+Control flow (arrow)
+Shows the order in which the
+interactions are executed.
+Connects one interaction to the next.
+Decision node (diamond
+with guards)
+Splits the flow into alternative paths
+depending on a condition.
+“Modify itinerary?” and “Payment
+successful?”.
+Guard condition [ ... ]
+Condition written in square brackets on
+an outgoing flow of a decision node.
+[wants changes], [satisfied], [Success],
+[Failed].
+Merge node (diamond)
+Brings two or more incoming flows
+together into one outgoing flow. Also
+used as the entry point of a loop.
+Entry of the itinerary-modification loop;
+joins the success and failure branches after
+payment.
+Activity final node
+(bullseye)
+Shows the end of the whole flow.
+The scenario ends after the itinerary is
+accepted or after the booking result is
+shown.
+
+PAGE 5
+5
+3. Interaction Overview Diagram – AI Trip Planning
+Figure 1 shows the AI Trip Planning scenario as a flow of five interactions followed by an optional
+modification loop.
+ Figure 1: Interaction Overview Diagram – AI Trip Planning
+
+PAGE 6
+6
+Initial Node: The flow starts when the traveler decides to plan a trip with TripMate.
+Open Trip Planner: The User opens the trip planner on the WebInterface and the WebInterface requests
+the planner from the TripController (openTripPlanner(), requestTripPlanner()).
+Submit Preferences: The traveler enters preferences such as budget, number of days and interests. The
+WebInterface passes them to the TripController (enterPreferences(), submitPreferences()).
+Get Destination Details: The TripController asks the DestinationService for destination information
+(getDestinationDetails()). The DestinationService reads the data from the Database
+(retrieveDestinationData()) and returns it to the TripController.
+Generate Itinerary: The TripController sends the preferences and destination details to the
+AITripPlanner (generateItinerary()), which returns a day-wise itinerary.
+Display Itinerary: The TripController asks the WebInterface to show the generated plan to the traveler
+(displayItinerary()).
+Merge Node and “Modify itinerary?” Decision: After the itinerary is displayed, the flow reaches a
+merge node and then a decision node. If the traveler [wants changes], the flow goes to Modify Itinerary; if
+the traveler is [satisfied], the flow ends.
+Modify Itinerary and Display Updated Itinerary: The traveler sends a modification request, which is
+passed to the AITripPlanner (requestModification(), submitModification(), modifyItinerary()). The
+updated itinerary is displayed (displayUpdatedItinerary()) and the flow returns to the merge node. This
+forms a loop, so the traveler can modify the itinerary as many times as needed, exactly like the “Edit
+itinerary” loop of the Assignment 5 activity diagram.
+Activity Final Node: The scenario ends when the traveler is satisfied with the itinerary.
+Relation with the Assignment 6 diagrams
+Interaction (ref)
+Participants
+Messages covered
+Open Trip Planner
+User, WebInterface, TripController
+openTripPlanner(), requestTripPlanner()
+Submit Preferences
+User, WebInterface, TripController
+enterPreferences(), submitPreferences()
+Get Destination Details
+TripController, DestinationService,
+Database
+getDestinationDetails(),
+retrieveDestinationData(), destinationData,
+destinationDetails
+Generate Itinerary
+TripController, AITripPlanner
+generateItinerary(), dayWiseItinerary
+Display Itinerary
+TripController, WebInterface
+displayItinerary()
+Modify Itinerary
+User, WebInterface, TripController,
+AITripPlanner
+requestModification(), submitModification(),
+modifyItinerary(), updatedItinerary
+Display Updated
+Itinerary
+TripController, WebInterface
+displayUpdatedItinerary()
+
+PAGE 7
+7
+4. Interaction Overview Diagram – Travel Booking and
+Payment
+Figure 2 shows the booking scenario. Five interactions are executed one after another and the flow then
+splits on the result of the payment.
+ Figure 2: Interaction Overview Diagram – Travel Booking and Payment
+
+PAGE 8
+8
+Initial Node: The flow begins when the traveler starts booking a travel package.
+Select Package: The traveler selects a travel package on the WebInterface (selectPackage()).
+Get Package Details: The WebInterface requests the details from the BookingController, which asks the
+PackageService. The PackageService reads the package from the Database and the details are displayed to
+the traveler (requestPackageDetails(), getPackageDetails(), retrievePackage(), returnPackageDetails(),
+displayPackageDetails()).
+Enter Traveler Details: The traveler enters the traveler and booking information, which the WebInterface
+submits to the BookingController (enterTravelerDetails(), submitBookingDetails()).
+Create Booking: The BookingController asks the BookingService to create the booking
+(createBooking()), and the BookingService saves it in the Database (saveBookingDetails()).
+Process Payment: The BookingService starts the payment through the PaymentService
+(initiatePayment()), which sends it to the PaymentGateway (processPayment()). The gateway returns the
+payment status and the PaymentService returns the result to the BookingService (returnPaymentResult()).
+“Payment successful?” Decision: The flow splits into two alternative paths using the guards [Success]
+and [Failed].
+[Success] path: Update Status (Success) – the BookingService updates the booking status in the Database
+(updateBookingStatus(Success)). Display Confirmation – the confirmation is returned and displayed to the
+traveler (returnBookingConfirmation(), displayConfirmation()). The booking is confirmed.
+[Failed] path: Update Status (Failed) – the BookingService records the failed payment in the Database
+(updateBookingStatus(Failed)). Display Payment Error – the failure is reported to the traveler
+(paymentFailure(), displayPaymentError()). The confirmation is never displayed on this path.
+Merge Node and Final Node: Both paths join at a merge node and the scenario ends at the activity final
+node. Retrying a failed payment, which is shown as a loop in the Assignment 5 activity diagram, is not
+repeated here so that this diagram stays focused on the interactions of a single payment attempt.
+Relation with the Assignment 5 State Diagram
+Interaction (ref)
+Booking state (Assignment 5)
+Select Package / Get Package Details
+Before the booking object exists
+Enter Traveler Details
+Booking Created → Traveller Details Submitted
+Create Booking / Process Payment
+Payment Pending
+Update Status (Success) / Display Confirmation
+Booking Confirmed
+Update Status (Failed) / Display Payment Error
+Payment Failed
+
+PAGE 9
+9
+5. UML Notations of Timing Diagram
+A Timing Diagram shows how the state of one or more objects changes over time. Time runs from left to
+right, every object has its own horizontal lane (lifeline) and the possible states of the object are listed one
+above the other inside the lane. Timing diagrams are most useful when the exact order and duration of
+state changes matter, as in the waiting and processing periods of TripMate.
+Notation
+Meaning
+Use in TripMate
+Lifeline (name box at the
+left)
+One lane for each object or participant
+of the interaction.
+User, WebInterface, TripController,
+BookingService, PaymentGateway,
+Database, etc.
+State levels (labels inside
+the lane)
+The possible states of the object, shown
+at different heights of the lane.
+Idle, Processing, Fetching Data,
+Generating Itinerary, Awaiting Payment,
+Updating Status, etc.
+State line (thick step line)
+Shows in which state the object is at
+every moment of time.
+The line stays at one level while the
+object is in that state.
+State transition (vertical
+step)
+The moment at which the object changes
+from one state to another.
+TripController moves from Idle to
+Processing when it receives
+submitPreferences().
+Time axis with ticks t0, t1,
+t2 ...
+Horizontal axis. Each tick is an instant
+of time; the vertical dotted lines connect
+the instants to all lifelines.
+t0 is the start of the scenario; the last tick
+is its end. The ticks are logical instants,
+not real units.
+Message (arrow between
+lifelines)
+A call or return exchanged between two
+objects. It starts at the sender’s state line
+and ends at the receiver’s state line.
+submitPreferences(), createBooking(),
+paymentStatus(Success), etc.
+Duration constraint { Δt ≤
+... }
+Double-headed arrow with a condition
+that limits how long a state may last.
+{ Δt ≤ 5 s } for itinerary generation and
+{ Δt ≤ 3 s } for payment authorization.
+
+PAGE 10
+10
+6. Timing Diagram – AI Trip Planning
+ Figure 3: Timing Diagram – AI Trip Planning
+
+PAGE 11
+11
+Figure 3 follows the AI Trip Planning scenario from t0 to t11. It has six lifelines. Every lifeline starts in its
+Idle state, becomes active only while it is working for the traveler, and returns to Idle (or to a final display
+state) when its work is finished.
+Lifeline
+States
+Behaviour over time
+User
+Idle, Entering Preferences,
+Waiting, Viewing Itinerary
+Idle until t1, enters preferences from t1 to t2, waits from
+t2 to t10 and views the itinerary from t10.
+WebInterface
+Idle, Processing, Displaying
+Processing from t1 (planner opened) until the itinerary is
+ready; Displaying from t10.
+TripController
+Idle, Processing
+Processing from t3 to t10 while it coordinates the other
+objects.
+AITripPlanner
+Idle, Generating Itinerary
+Generating Itinerary only between t8 and t9.
+DestinationService
+Idle, Fetching Data
+Fetching Data between t4 and t7.
+Database
+Idle, Querying
+Querying between t5 and t6.
+Timeline of events
+Time
+Message
+State changes
+t0
+–
+All objects are Idle.
+t1
+openTripPlanner()
+User: Idle → Entering Preferences. WebInterface: Idle →
+Processing.
+t2
+enterPreferences()
+User: Entering Preferences → Waiting.
+t3
+submitPreferences()
+TripController: Idle → Processing.
+t4
+getDestinationDetails()
+DestinationService: Idle → Fetching Data.
+t5
+retrieveDestinationData()
+Database: Idle → Querying.
+t6
+destinationData (return)
+Database: Querying → Idle.
+t7
+destinationDetails (return)
+DestinationService: Fetching Data → Idle.
+t8
+generateItinerary()
+AITripPlanner: Idle → Generating Itinerary.
+t9
+dayWiseItinerary (return)
+AITripPlanner: Generating Itinerary → Idle.
+t10
+displayItinerary()
+TripController: Processing → Idle. WebInterface: Processing →
+Displaying. User: Waiting → Viewing Itinerary.
+t11
+–
+End of the scenario.
+Duration constraint: The double-headed arrow above the Generating Itinerary state carries the constraint
+{ Δt ≤ 5 s }. It states that the AI planner should return the itinerary within five seconds, because the User
+stays in the Waiting state for the whole of that time. The value of 5 seconds is an assumed design target for
+this diagram.
+Observation: The diagram shows that the User waits the longest (t2 to t10), that the TripController is
+active for almost the whole interaction because it coordinates every other object, and that the Database and
+the AITripPlanner are used only for short periods.
+
+PAGE 12
+12
+7. Timing Diagram – Travel Booking and Payment (Payment Successful)
+ Figure 4: Timing Diagram – Travel Booking and Payment (Payment Successful)
+
+PAGE 13
+13
+Figure 4 shows the booking and payment scenario from t0 to t13 when the payment is successful. It has
+seven lifelines: User, WebInterface, BookingController, BookingService, Database, PaymentService and
+PaymentGateway.
+Lifeline
+States
+Behaviour over time
+User
+Idle, Entering Details, Waiting,
+Viewing Confirmation
+Enters traveler details from t1, waits from t2 and
+views the confirmation from t12.
+WebInterface
+Idle, Processing, Displaying
+Processing from t2 to t12, then Displaying the result.
+BookingController
+Idle, Processing
+Processing from t3 to t12 while the booking is being
+completed.
+BookingService
+Idle, Creating Booking, Awaiting
+Payment, Updating Status
+Creating Booking (t4–t6), Awaiting Payment (t6–t9),
+Updating Status (t9–t11), then Idle.
+Database
+Idle, Writing
+Writes the booking shortly after t5 and updates its
+status between t10 and t11.
+PaymentService
+Idle, Processing Payment
+Processing Payment from t6 to t9.
+PaymentGateway
+Idle, Authorizing
+Authorizing only between t7 and t8.
+Timeline of events
+Time
+Message
+State changes
+t2
+enterTravelerDetails()
+User: Entering Details → Waiting. WebInterface: Idle →
+Processing.
+t3
+submitBookingDetails()
+BookingController: Idle → Processing.
+t4
+createBooking()
+BookingService: Idle → Creating Booking.
+t5
+saveBookingDetails()
+Database: Idle → Writing (returns to Idle once the booking is
+saved).
+t6
+initiatePayment()
+BookingService: Creating Booking → Awaiting Payment.
+PaymentService: Idle → Processing Payment.
+t7
+processPayment()
+PaymentGateway: Idle → Authorizing.
+t8
+paymentStatus(Success) (return)
+PaymentGateway: Authorizing → Idle.
+t9
+returnPaymentResult(Success)
+(return)
+PaymentService: Processing Payment → Idle. BookingService:
+Awaiting Payment → Updating Status.
+t10
+updateBookingStatus(Success)
+Database: Idle → Writing.
+t11
+returnBookingConfirmation() (return)
+Database: Writing → Idle. BookingService: Updating Status →
+Idle.
+t12
+displayConfirmation()
+BookingController: Processing → Idle. WebInterface:
+Processing → Displaying. User: Waiting → Viewing
+Confirmation.
+t13
+–
+End of the scenario.
+Duration constraint: The PaymentGateway must complete authorization within { Δt ≤ 3 s } (t7 to t8).
+This is the shortest state in the diagram, but it controls how long the BookingService and the User have to
+wait. The value of 3 seconds is an assumed design target.
+
+PAGE 14
+14
+8. Timing Diagram – Travel Booking and Payment (Payment Failed)
+ Figure 5: Timing Diagram – Travel Booking and Payment (Payment Failed)
+
+PAGE 15
+15
+Figure 5 shows the same scenario when the payment fails. A timing diagram can show only one outcome
+at a time, so the alternative branch of Figure 2 is drawn as a separate diagram. Everything up to t7 is
+identical to Figure 4; the two diagrams differ only after the PaymentGateway returns its result at t8.
+Time
+Payment successful (Figure 4)
+Payment failed (Figure 5)
+t8
+paymentStatus(Success)
+paymentStatus(Failed)
+t9
+returnPaymentResult(Success)
+returnPaymentResult(Failed)
+t10
+updateBookingStatus(Success)
+updateBookingStatus(Failed)
+t11
+returnBookingConfirmation()
+paymentFailure()
+t12
+displayConfirmation()
+displayPaymentError()
+User’s final state
+Viewing Confirmation
+Viewing Error
+What happens on the failed path: After the failed result reaches the BookingService at t9, the service
+moves to Updating Status and records the failure in the Database (updateBookingStatus(Failed), Database
+in Writing from t10 to t11). The BookingService then reports paymentFailure() to the BookingController,
+the WebInterface moves to Displaying at t12 through displayPaymentError(), and the User reaches the
+Viewing Error state.
+Important point: No confirmation message is sent on this path. The booking is not confirmed, which
+matches the Payment Failed state of the Assignment 5 State Diagram. The PaymentGateway authorization
+time is again limited by { Δt ≤ 3 s }.
+9. Conclusion
+The Interaction Overview Diagrams helped us understand how the smaller interactions of Assignment 6 fit
+together into complete scenarios. They show the order of the interactions, the loop used to modify an
+itinerary and the decision that separates a successful payment from a failed one, without repeating every
+message.
+The Timing Diagrams helped us understand the behaviour of each object over time. We could see which
+objects are busy at which moment, how long the User has to wait while the AI planner or the payment
+gateway is working, and how the final states of the User, WebInterface and BookingService differ when a
+payment succeeds or fails. The duration constraints also showed where timing matters most in TripMate,
+namely itinerary generation and payment authorization.
+Together with the State and Activity Diagrams of Assignment 5 and the Sequence and Communication
+Diagrams of Assignment 6, these diagrams give a clear and consistent picture of how the TripMate system
+works.

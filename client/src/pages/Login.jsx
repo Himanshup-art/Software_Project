@@ -128,13 +128,16 @@ export default function Login() {
         </form>
 
         {/* Demo Credentials */}
-        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-gray-700">
-          <p className="mb-1 font-semibold text-blue-800">Demo Credentials</p>
+        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-gray-700 space-y-1">
+          <p className="mb-1 font-semibold text-blue-800">Demo Credentials (Agency & Traveler)</p>
           <p>
-            <span className="font-medium">Admin:</span> admin@tripmate.com / Admin@123
+            <span className="font-medium">Agency Admin:</span> admin@tripmate.com / Admin@123
           </p>
           <p>
-            <span className="font-medium">User:</span> user@tripmate.com / User@123
+            <span className="font-medium">Tour Guide:</span> guide@tripmate.com / Guide@123
+          </p>
+          <p>
+            <span className="font-medium">Traveler:</span> user@tripmate.com / User@123
           </p>
         </div>
 

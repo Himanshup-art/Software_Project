@@ -208,6 +208,16 @@ export default function Navbar() {
                           <Heart className="w-4 h-4 text-rose-500" />
                           Saved Trips
                         </Link>
+                        {(user.role === 'TOUR_GUIDE' || isAdmin) && (
+                          <Link
+                            to="/guide"
+                            onClick={() => setUserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-indigo-700 bg-indigo-50/50 hover:bg-indigo-50 font-medium"
+                          >
+                            <Compass className="w-4 h-4 text-indigo-600" />
+                            Tour Guide Portal
+                          </Link>
+                        )}
                         {isAdmin && (
                           <Link
                             to="/admin"
@@ -215,7 +225,7 @@ export default function Navbar() {
                             className="flex items-center gap-2.5 px-4 py-2 text-sm text-amber-700 bg-amber-50/50 hover:bg-amber-50 font-medium"
                           >
                             <ShieldAlert className="w-4 h-4 text-amber-600" />
-                            Admin Console
+                            Agency Admin Console
                           </Link>
                         )}
                       </div>
@@ -302,6 +312,16 @@ export default function Navbar() {
                 <Heart className="w-4 h-4 text-rose-500" />
                 Saved Trips
               </Link>
+              {(user?.role === 'TOUR_GUIDE' || isAdmin) && (
+                <Link
+                  to="/guide"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-indigo-700 bg-indigo-50"
+                >
+                  <Compass className="w-4 h-4 text-indigo-600" />
+                  Tour Guide Portal
+                </Link>
+              )}
               {isAdmin && (
                 <Link
                   to="/admin"
@@ -309,7 +329,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-amber-700 bg-amber-50"
                 >
                   <ShieldAlert className="w-4 h-4 text-amber-600" />
-                  Admin Console
+                  Agency Admin Console
                 </Link>
               )}
             </div>

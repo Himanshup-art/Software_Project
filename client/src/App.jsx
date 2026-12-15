@@ -5,6 +5,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import AdminRoute from './components/common/AdminRoute';
+import GuideRoute from './components/common/GuideRoute';
 
 // Pages
 import Home from './pages/Home';
@@ -23,6 +24,7 @@ import Dashboard from './pages/Dashboard';
 import SavedTrips from './pages/SavedTrips';
 import Contact from './pages/Contact';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import GuideDashboard from './pages/guide/GuideDashboard';
 
 function App() {
   return (
@@ -90,6 +92,14 @@ function App() {
                 <AdminRoute>
                   <AdminDashboard />
                 </AdminRoute>
+              }
+            />
+            <Route
+              path="/guide"
+              element={
+                <GuideRoute>
+                  <GuideDashboard />
+                </GuideRoute>
               }
             />
           </Route>

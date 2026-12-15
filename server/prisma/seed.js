@@ -9,6 +9,7 @@ async function main() {
   // ── Users ────────────────────────────────────────────────────────────────
   const adminPassword = await bcrypt.hash('Admin@123', 12);
   const userPassword = await bcrypt.hash('User@123', 12);
+  const guidePassword = await bcrypt.hash('Guide@123', 12);
 
   const admin = await prisma.user.upsert({
     where: { email: 'admin@tripmate.com' },
@@ -16,8 +17,20 @@ async function main() {
     create: {
       email: 'admin@tripmate.com',
       password: adminPassword,
-      name: 'TripMate Admin',
+      name: 'TripMate Agency Admin',
       role: 'ADMIN',
+    },
+  });
+
+  const guide = await prisma.user.upsert({
+    where: { email: 'guide@tripmate.com' },
+    update: {},
+    create: {
+      email: 'guide@tripmate.com',
+      password: guidePassword,
+      name: 'Aarav Mehta (Tour Guide)',
+      phone: '+91-9822011223',
+      role: 'TOUR_GUIDE',
     },
   });
 
@@ -651,6 +664,55 @@ async function main() {
   }
 
   console.log('✅ Audit logs created');
+
+  // ── Tour Guide Assignment & Local Updates ────────────────────────────────
+  await prisma.booking.update({
+    where: { id: booking.id },
+    data: { assignedGuideId: guide.id },
+  });
+
+  const existingGuideUpdates = await prisma.tourGuideUpdate.count();
+  if (existingGuideUpdates === 0) {
+    const manaliDest = await prisma.destination.findUnique({ where: { slug: 'manali' } });
+    const santoriniDest = await prisma.destination.findUnique({ where: { slug: 'santorini' } });
+    const updates = [
+      {
+        guideId: guide.id,
+        destinationId: goaDest.id,
+        title: 'Calangute & Baga Water Sports Advisory',
+        updateType: 'WEATHER_ALERT',
+        message: 'Calm sea conditions reported today. Parasailing and jet-ski slots are open from 9:30 AM to 4:30 PM.',
+      },
+      {
+        guideId: guide.id,
+        destinationId: goaDest.id,
+        title: 'Fontainhas Heritage Walk Evening Slot',
+        updateType: 'LOCAL_EVENT',
+        message: 'Evening guided heritage walk in Panjim starts at 5:00 PM near Maruti Temple.',
+      },
+    ];
+    if (manaliDest) {
+      updates.push({
+        guideId: guide.id,
+        destinationId: manaliDest.id,
+        title: 'Rohtang Pass Permit & Snow Update',
+        updateType: 'CLOSED_ATTRACTION',
+        message: 'Rohtang Pass closed every Tuesday for maintenance; Solang Valley cable car remains fully operational.',
+      });
+    }
+    if (santoriniDest) {
+      updates.push({
+        guideId: guide.id,
+        destinationId: santoriniDest.id,
+        title: 'Oia Sunset Caldera Catamaran Timing',
+        updateType: 'ADVISORY',
+        message: 'Arrive 30 minutes early at Amoudi Bay pier for sunset catamaran boarding.',
+      });
+    }
+    await prisma.tourGuideUpdate.createMany({ data: updates });
+  }
+
+  console.log('✅ Tour Guide assignments & updates created');
   console.log('🎉 Database seeding completed!');
 }
 

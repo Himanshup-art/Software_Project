@@ -1,0 +1,240 @@
+PAGE 1
+ASSIGNMENT 6
+ TRIPMATE
+ Smart Travel Planning and Booking System
+ STUDENT DETAILS
+ Purab Sharma   |   202401040289
+ Himanshu Patil   |   202401040328
+ Vaishnavi Kharpase   |   202401040349
+ UML Sequence Diagrams, Communication Diagrams and Detailed Explanations
+
+PAGE 2
+TRIPMATE | ASSIGNMENT 6
+Page 2
+1. UML Notations Used in This Assignment
+Unified Modeling Language (UML) is a standard visual modelling language used to represent the design and behaviour
+of software systems. The diagrams in this assignment are interaction diagrams: they show how the user interface,
+controllers, services, external components and database cooperate to complete important Tripmate operations.
+1.1 Sequence Diagram Notations
+ Element
+Description and purpose
+Actor
+A stick figure representing an external role that interacts with the system. In these diagrams, the
+User starts actions such as opening the planner, selecting a package and entering details.
+Participant / object head
+A labelled rectangle at the top of a sequence diagram. It identifies a system component, service,
+controller or database taking part in the interaction.
+Lifeline
+A vertical dashed line below a participant. It represents that participant over the duration of the
+interaction and helps show when messages are sent or received.
+Activation bar
+A narrow vertical rectangle placed on a lifeline. It indicates the period during which a participant is
+executing an operation or handling a request.
+Synchronous message
+A solid line with a filled arrowhead. It represents a call/request sent to another participant, such as
+getDestinationDetails() or processPayment().
+Return message
+A dashed line with an open arrowhead. It represents a response or returned information, such as
+destinationData, paymentStatus or an itinerary.
+opt combined fragment
+A framed optional section with a guard condition. The interaction inside it occurs only when the
+stated condition is true; here it represents a user requesting itinerary modification.
+alt combined fragment
+A framed alternative section divided into guarded branches. Only the branch whose condition is
+true is followed; here the branches are payment successful and payment failed.
+Guard condition
+A condition written in square brackets, for example [Payment Successful]. It determines whether a
+particular optional or alternative interaction is executed.
+1.2 Communication Diagram Notations
+ Element
+Description and purpose
+Object / instance
+A rectangle labelled objectName : ClassName, for example tripController : TripController. It
+represents a participating instance of a class.
+Link
+A solid line connecting two objects. It represents a communication path through which the
+connected objects can exchange messages.
+Message arrow
+An arrow placed along a link. Its direction identifies the receiver of the message.
+Sequence numbering
+Numbers such as 1, 1.1, 2.1 and 2.2 show the order of messages. Decimal levels indicate
+messages occurring as part of a higher-level interaction.
+Return message
+A message travelling in the reverse direction, labelled with a return operation or returned value. It
+shows the response to an earlier request.
+Object name and class
+The text before and after the colon identifies the instance and its class, helping distinguish
+individual objects from their types.
+Difference between the two diagrams: A Sequence Diagram emphasizes the chronological order of interactions from
+top to bottom. A Communication Diagram emphasizes the objects, the links between them and the numbered
+messages exchanged over those links.
+
+PAGE 3
+TRIPMATE | ASSIGNMENT 6 Page 3
+2. Sequence Diagram – AI Trip Planning
+
+PAGE 4
+TRIPMATE | ASSIGNMENT 6
+Page 4
+2. Sequence Diagram – AI Trip Planning – Detailed Explanation
+This diagram explains how Tripmate creates a personalized travel itinerary using the user's preferences, destination information and the AI trip-planning component. It also shows the
+optional flow for modifying an itinerary after the first version has been displayed.
+A. Elements and Their Roles
+User: The external actor who starts the trip-planning process, enters travel preferences and may later request changes to the generated itinerary.
+WebInterface: The presentation layer through which the user interacts with Tripmate. It accepts input and displays the generated or updated itinerary.
+TripController: The controller that coordinates the workflow. It receives requests from WebInterface, obtains destination details, invokes the AI planner and sends results back to the
+interface.
+DestinationService: The service responsible for obtaining destination-related information needed for itinerary generation.
+AITripPlanner: The component that uses the submitted preferences and destination details to generate a day-wise itinerary and modify it when requested.
+Database: The persistent data store from which destination information is retrieved.
+Lifelines and activation bars: The dashed vertical lifelines show the participants during the interaction. The narrow activation rectangles show when a participant is actively
+processing a request.
+Solid and dashed arrows: Solid arrows represent calls or requests. Dashed arrows represent returned data or results, such as destinationData, destinationDetails and
+dayWiseItinerary.
+opt [User requests modification]: The optional combined fragment encloses the modification flow. It is executed only if the user asks to change the itinerary.
+B. Step-by-Step Working
+1. The user calls openTripPlanner() on WebInterface to open the AI Trip Planner screen.
+2. WebInterface sends requestTripPlanner() to TripController so the controller can initialize the trip-planning workflow.
+3. The user enters preferences through enterPreferences(). These may include travel interests, destination choice, trip duration, budget or other planning requirements.
+4. WebInterface forwards the submitted information to TripController through submitPreferences().
+5. TripController calls getDestinationDetails() on DestinationService to obtain information required for planning.
+6. DestinationService sends retrieveDestinationData() to Database. The database returns destinationData, and DestinationService returns destinationDetails to TripController.
+7. TripController sends generateItinerary() to AITripPlanner. The planner processes the preferences and destination information and returns dayWiseItinerary.
+8. TripController sends displayItinerary() to WebInterface, which presents the generated itinerary to the user.
+9. If the user wants changes, the opt fragment is entered. The user sends requestModification(), and WebInterface forwards it through submitModification().
+
+PAGE 5
+TRIPMATE | ASSIGNMENT 6 Page 5
+10. TripController invokes modifyItinerary() on AITripPlanner. The planner returns updatedItinerary, which the controller forwards to WebInterface using displayUpdatedItinerary().
+C. Outcome and Importance
+The result is a day-wise travel plan based on the user's requirements. The optional modification flow makes the plan flexible: the user can request changes and view the revised
+itinerary without restarting the entire planning process.
+PAGE 6
+TRIPMATE | ASSIGNMENT 6 Page 6
+3. Sequence Diagram – Travel Booking and Payment
+
+PAGE 7
+TRIPMATE | ASSIGNMENT 6 Page 7
+3. Sequence Diagram – Travel Booking and Payment – Detailed Explanation
+This diagram represents the booking workflow in Tripmate, beginning with package selection and ending with either a successful booking confirmation or a payment-failure message. It
+shows how package information, traveler details, booking records and payment processing are handled by separate components.
+A. Elements and Their Roles
+User: The actor who selects a travel package, enters traveler details and initiates the booking process.
+WebInterface: The user-facing layer. It displays package details, accepts traveler information and displays either confirmation or a payment error.
+BookingController: The controller that receives interface requests and coordinates package retrieval and booking creation.
+PackageService: The service that obtains package details from the database and returns them to BookingController.
+BookingService: The service that creates the booking, saves booking details, initiates payment and updates the booking status according to the payment result.
+PaymentService: The service responsible for communicating with the payment gateway and returning the payment result to BookingService.
+PaymentGateway: The external payment-processing component that processes the payment request and returns a payment status.
+Database: The persistent store used to retrieve package information, save booking details and store the final booking status.
+alt fragment: The alternative combined fragment separates the [Payment Successful] and [Payment Failed] outcomes. Only the branch matching the gateway result should be
+executed.
+Activation bars and messages: Activation bars show active processing. Solid arrows indicate requests such as createBooking(), initiatePayment() and processPayment(); dashed
+arrows indicate returned results.
+B. Step-by-Step Working
+1. The user selects a package through selectPackage() on WebInterface.
+2. WebInterface sends requestPackageDetails() to BookingController. The controller calls getPackageDetails() on PackageService.
+3. PackageService sends retrievePackage() to Database. The database returns packageDetails, which are passed back through PackageService and BookingController to
+WebInterface for display.
+4. The user enters traveler information through enterTravelerDetails(). WebInterface sends submitBookingDetails() to BookingController.
+5. BookingController calls createBooking() on BookingService to begin creating the reservation.
+6. BookingService sends saveBookingDetails() to Database so the booking information is stored.
+7. BookingService calls initiatePayment() on PaymentService. PaymentService sends processPayment() to PaymentGateway.
+8. PaymentGateway returns paymentStatus. PaymentService passes the result back to BookingService through returnPaymentResult().
+PAGE 8
+TRIPMATE | ASSIGNMENT 6 Page 8
+9. In the [Payment Successful] branch, BookingService updates the database using updateBookingStatus(Success). A booking confirmation is returned through BookingController and
+displayed by WebInterface.
+10. In the [Payment Failed] branch, BookingService updates the database using updateBookingStatus(Failed). A payment-failure result is returned through BookingController, and
+WebInterface displays the payment error instead of a confirmation.
+C. Outcome and Importance
+The diagram ensures that a booking is not treated as confirmed merely because the user submitted details. The payment gateway's result determines the final status. Both successful
+and failed outcomes are recorded, making the booking process traceable.
+PAGE 9
+TRIPMATE | ASSIGNMENT 6 Page 9
+4. Communication Diagram – AI Trip Planning
+
+PAGE 10
+TRIPMATE | ASSIGNMENT 6
+Page 10
+4. Communication Diagram – AI Trip Planning – Detailed Explanation
+This communication diagram represents the same AI trip-planning behaviour as the sequence diagram, but focuses on the objects involved and the messages exchanged over their
+communication links. Numbering indicates the order in which the messages occur.
+A. Elements and Their Roles
+user : User: The actor object that initiates the planning process and supplies preferences or modification requests.
+webInterface : WebInterface: The interface object connected to the user and TripController. It forwards user actions and displays the returned itinerary.
+tripController : TripController: The central coordinating object. It communicates with WebInterface, DestinationService and AITripPlanner.
+destinationService : DestinationService: The object responsible for retrieving destination details from the database and returning them to TripController.
+database : Database: The data-storage object that supplies destination data when requested.
+aiTripPlanner : AITripPlanner: The AI planning object that generates and modifies the itinerary.
+Object links: The solid connecting lines represent communication paths between the objects. Messages are placed along these links and point towards the receiving object.
+Numbered messages: The numbers 1, 2 and 3 show the user's actions. Numbers such as 1.1, 2.1 and 3.1 represent messages triggered by the corresponding higher-level action;
+further decimal levels show subsequent calls and responses.
+B. Step-by-Step Working
+1. Message 1: openTripPlanner() travels from user : User to webInterface : WebInterface and starts the trip-planning interface.
+2. Message 1.1: requestTripPlanner() is sent from WebInterface to TripController to begin the planning workflow.
+3. Message 2: enterPreferences() represents the user providing travel requirements. Message 2.1: submitPreferences() forwards those requirements to TripController.
+4. Message 2.2: getDestinationDetails() is sent from TripController to DestinationService. DestinationService then sends message 2.2.1: retrieveDestinationData() to Database.
+5. Message 2.2.2: returnDestinationData() represents the database response. Message 2.3: returnDestinationDetails() carries the destination information back to TripController.
+6. Message 2.4: generateItinerary() is sent from TripController to AITripPlanner. Message 2.5: returnItinerary() represents the generated itinerary being returned.
+7. Message 2.6: displayItinerary() is sent back to WebInterface so the user can see the proposed plan.
+8. Message 3: requestModification() represents the user's request to revise the itinerary. Message 3.1: submitModification() forwards the request to TripController.
+9. Message 3.2: modifyItinerary() is sent to AITripPlanner. Message 3.3: returnUpdatedItinerary() brings the revised plan back to TripController, and message 3.4:
+displayUpdatedItinerary() sends it to WebInterface.
+C. Outcome and Importance
+
+PAGE 11
+TRIPMATE | ASSIGNMENT 6
+Page 11
+The object links show which components collaborate to create and revise a travel plan. The numbering gives the reader the execution order without relying on vertical lifelines. This
+view makes the responsibilities and dependencies between Tripmate components easier to understand.
+
+PAGE 12
+TRIPMATE | ASSIGNMENT 6 Page 12
+5. Communication Diagram – Travel Booking and Payment
+
+PAGE 13
+TRIPMATE | ASSIGNMENT 6
+Page 13
+5. Communication Diagram – Travel Booking and Payment – Detailed Explanation
+This communication diagram describes the booking and payment process through connected objects and numbered messages. It provides an object-centred view of package retrieval,
+booking creation, payment processing and the two possible payment outcomes.
+A. Elements and Their Roles
+user : User: The actor object that selects a package and submits traveler details.
+webInterface : WebInterface: The interface object that receives the user's input, requests package and booking operations, and displays the final result.
+bookingController : BookingController: The coordinator between the interface and the booking-related services. It requests package details and starts booking creation.
+packageService : PackageService: The service object that retrieves the selected package from Database and returns its details.
+bookingService : BookingService: The object that saves booking details, initiates payment and updates the booking status.
+paymentService : PaymentService: The object that sends payment-processing requests to PaymentGateway and returns the payment result.
+paymentGateway : PaymentGateway: The external payment processor that processes the payment and responds with a status.
+database : Database: The data store used for package retrieval, booking-detail storage and booking-status updates.
+Links and directional arrows: The links show which objects can communicate. Each arrow points to the receiver of the associated message.
+Hierarchical message numbers: The main numbers represent user-level actions and major operations. Decimal numbers represent internal calls and responses belonging to those
+operations.
+B. Step-by-Step Working
+1. Message 1: selectPackage() and message 2: enterTravelerDetails() show the user's two main actions through WebInterface.
+2. Message 1.1: requestPackageDetails() is sent from WebInterface to BookingController. Message 1.2: getPackageDetails() is sent from BookingController to PackageService.
+3. PackageService sends message 1.2.1: retrievePackage() to Database. The database returns package information through message 1.2.2: returnPackageDetails(). PackageService
+returns the details to BookingController through message 1.2.3, and the controller displays them through message 1.2.4.
+4. Message 2.1: submitBookingDetails() forwards the user's traveler information to BookingController. Message 2.2: createBooking() asks BookingService to create the booking.
+5. Message 2.2.1: saveBookingDetails() stores the booking information in Database.
+6. Message 2.3: initiatePayment() sends the payment request from BookingService to PaymentService. PaymentService sends message 2.3.1: processPayment() to
+PaymentGateway.
+7. Message 2.3.2: returnPaymentStatus() represents the response from PaymentGateway. Message 2.3.3: returnPaymentResult() passes the payment result back to BookingService.
+
+PAGE 14
+TRIPMATE | ASSIGNMENT 6
+Page 14
+8. If payment succeeds, message 2.4: updateBookingStatus(Success) records the successful status in Database. Message 2.5: returnBookingConfirmation() returns the confirmation
+to BookingController, and message 2.6: displayConfirmation() displays it through WebInterface.
+9. If payment fails, message 2.7: updateBookingStatus(Failed) records the failed status in Database. Message 2.8: paymentFailure() returns the failure result to BookingController, and
+message 2.9: displayPaymentError() displays the error through WebInterface.
+C. Outcome and Importance
+The diagram shows how the booking objects collaborate and how payment status controls the final response. The success and failure paths are kept distinct, and the database records
+the corresponding status so the system does not confuse an unsuccessful payment with a confirmed booking.
+6. Overall Conclusion
+The UML models in this assignment describe the major interactions in Tripmate – Smart Travel Planning and Booking System. The AI Trip Planning diagrams explain how user
+preferences and destination information are used to generate and revise a day-wise itinerary. The Travel Booking and Payment diagrams explain how package details are retrieved,
+traveler information is submitted, a booking is stored and payment is processed through a gateway. The Sequence Diagrams make the time order of these operations clear, while the
+Communication Diagrams show the participating objects, their connections and the numbered messages exchanged. Together, these diagrams provide a clear behavioural design of
+the proposed system.

@@ -11,12 +11,16 @@ const {
   deletePackage,
   getAuditLogs,
   getAllReviews,
+  getTourGuides,
+  assignGuideToBooking,
 } = require('../controllers/admin.controller');
 
 // All admin routes require ADMIN role
 router.use(requireAuth, requireRole('ADMIN'));
 
 router.get('/stats', getStats);
+router.get('/guides', getTourGuides);
+router.put('/bookings/:id/assign-guide', assignGuideToBooking);
 
 // Destinations
 router.post('/destinations', createDestination);
