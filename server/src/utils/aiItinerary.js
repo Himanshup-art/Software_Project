@@ -193,7 +193,7 @@ Respond ONLY with valid JSON (no markdown formatting, no code blocks, no backtic
       },
     });
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`;
 
     const result = await new Promise((resolve, reject) => {
       const parsedUrl = new URL(apiUrl);

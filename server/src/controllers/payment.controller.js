@@ -1,6 +1,7 @@
 const prisma = require('../utils/prisma');
-const { getPaymentGateway } = require('../services/paymentGateway');
+const { getPaymentGateway, RazorpayPaymentGateway } = require('../services/paymentGateway');
 const { createAuditLog } = require('../utils/auditLog');
+const { USE_RAZORPAY, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = require('../config');
 
 /**
  * Process Payment with Idempotency Key
@@ -193,7 +194,190 @@ const getPaymentHistory = async (req, res, next) => {
   }
 };
 
+/**
+ * Return payment gateway configuration (safe public keyId only)
+ */
+const getPaymentConfig = (req, res) => {
+  const razorpayReady = Boolean(USE_RAZORPAY && RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);
+  res.json({
+    useRazorpay: razorpayReady,
+    keyId: razorpayReady ? RAZORPAY_KEY_ID : null,
+    mode: razorpayReady ? 'razorpay' : 'mock',
+  });
+};
+
+/**
+ * Create Razorpay Order for a PENDING_PAYMENT booking
+ */
+const createRazorpayOrder = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const { bookingId } = req.body;
+
+    if (!bookingId) {
+      return res.status(400).json({ error: 'bookingId is required' });
+    }
+
+    const booking = await prisma.booking.findUnique({
+      where: { id: Number(bookingId) },
+      include: { destination: true },
+    });
+
+    if (!booking) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+    if (booking.userId !== userId && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Not authorized for this booking' });
+    }
+    if (booking.status !== 'PENDING_PAYMENT') {
+      return res.status(400).json({ error: `Booking status is '${booking.status}', expected PENDING_PAYMENT` });
+    }
+
+    const razorpay = new RazorpayPaymentGateway();
+    const order = await razorpay.createOrder({
+      amountInINR: booking.lockedPrice,
+      receipt: booking.bookingRef,
+    });
+
+    res.json({
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId: RAZORPAY_KEY_ID,
+      bookingRef: booking.bookingRef,
+      destinationName: booking.destination?.name || 'TripMate Booking',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Verify Razorpay Checkout signature & confirm booking
+ */
+const verifyRazorpayPayment = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const {
+      bookingId,
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      idempotencyKey,
+      method = 'UPI',
+    } = req.body;
+
+    if (!bookingId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ error: 'Missing Razorpay verification parameters' });
+    }
+
+    const finalIdempKey = idempotencyKey || `rzp_${razorpay_payment_id}`;
+    const existingPayment = await prisma.payment.findUnique({
+      where: { idempotencyKey: finalIdempKey },
+      include: { booking: true },
+    });
+    if (existingPayment) {
+      return res.status(200).json({
+        success: true,
+        idempotent: true,
+        payment: existingPayment,
+        booking: existingPayment.booking,
+      });
+    }
+
+    const booking = await prisma.booking.findUnique({
+      where: { id: Number(bookingId) },
+      include: { destination: true },
+    });
+    if (!booking) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+    if (booking.userId !== userId && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Not authorized for this booking' });
+    }
+
+    const razorpay = new RazorpayPaymentGateway();
+    const isValid = razorpay.verifySignature({
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      signature: razorpay_signature,
+    });
+
+    if (!isValid) {
+      await createAuditLog(userId, 'RAZORPAY_SIGNATURE_INVALID', 'Booking', booking.id, {
+        razorpay_order_id,
+        razorpay_payment_id,
+      }, req.ip);
+      return res.status(400).json({ error: 'Invalid Razorpay payment signature' });
+    }
+
+    const safeMethod = ['UPI', 'CARD', 'NET_BANKING'].includes(method) ? method : 'UPI';
+
+    const payment = await prisma.payment.create({
+      data: {
+        bookingId: booking.id,
+        amount: booking.lockedPrice,
+        method: safeMethod,
+        status: 'SUCCESS',
+        transactionId: razorpay_payment_id,
+        idempotencyKey: finalIdempKey,
+        gatewayResponse: {
+          gateway: 'razorpay',
+          orderId: razorpay_order_id,
+          paymentId: razorpay_payment_id,
+          verified: true,
+        },
+      },
+    });
+
+    const updatedBooking = await prisma.booking.update({
+      where: { id: booking.id },
+      data: {
+        status: 'CONFIRMED',
+        statusHistory: {
+          create: {
+            fromStatus: booking.status,
+            toStatus: 'CONFIRMED',
+            changedBy: userId,
+          },
+        },
+      },
+      include: { destination: true },
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId,
+        type: 'PAYMENT_SUCCESS',
+        title: `Payment Successful! Booking Confirmed: ${booking.bookingRef}`,
+        message: `Your Razorpay payment of ₹${booking.lockedPrice.toLocaleString('en-IN')} was verified. Transaction ID: ${payment.transactionId}.`,
+        referenceId: String(booking.id),
+      },
+    });
+
+    await createAuditLog(userId, 'PAYMENT_SUCCESS', 'Payment', payment.id, {
+      gateway: 'razorpay',
+      bookingId: booking.id,
+      bookingRef: booking.bookingRef,
+      amount: booking.lockedPrice,
+      transactionId: payment.transactionId,
+    }, req.ip);
+
+    res.json({
+      success: true,
+      message: 'Razorpay payment verified and booking confirmed',
+      payment,
+      booking: updatedBooking,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   processPayment,
   getPaymentHistory,
+  getPaymentConfig,
+  createRazorpayOrder,
+  verifyRazorpayPayment,
 };

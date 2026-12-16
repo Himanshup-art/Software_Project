@@ -12,15 +12,34 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { getBookingById } from '../api/bookings';
-import { processPayment } from '../api/payments';
+import {
+  getPaymentConfig,
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+  processPayment,
+} from '../api/payments';
 import { formatCurrency } from '../utils/formatCurrency';
+import { useAuth } from '../hooks/useAuth';
 import toast from 'react-hot-toast';
+
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export default function Payment() {
   const { bookingId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [booking, setBooking] = useState(null);
+  const [gatewayConfig, setGatewayConfig] = useState({ useRazorpay: false, mode: 'mock' });
   const [loading, setLoading] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState('UPI'); // 'UPI', 'CARD', 'NET_BANKING'
 
@@ -42,6 +61,9 @@ export default function Payment() {
     // Generate fresh idempotency key
     setIdempotencyKey(`idemp_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`);
     fetchBooking();
+    getPaymentConfig()
+      .then((res) => setGatewayConfig(res.data))
+      .catch(() => {});
   }, [bookingId]);
 
   const fetchBooking = async () => {
@@ -60,8 +82,80 @@ export default function Payment() {
     }
   };
 
+  const handleRazorpayCheckout = async () => {
+    setIsProcessing(true);
+    setPaymentError(null);
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        throw new Error('Failed to load Razorpay Checkout SDK. Check your internet connection.');
+      }
+
+      const orderRes = await createRazorpayOrder(Number(bookingId));
+      const { orderId, amount, currency, keyId, bookingRef, destinationName } = orderRes.data;
+
+      const options = {
+        key: keyId,
+        amount,
+        currency,
+        name: 'TripMate Travel Agency',
+        description: `${destinationName} (${bookingRef})`,
+        order_id: orderId,
+        prefill: {
+          name: user?.name || cardHolder,
+          email: user?.email || '',
+          contact: user?.phone || '7414946357',
+        },
+        theme: { color: '#2563EB' },
+        handler: async (response) => {
+          try {
+            const verifyRes = await verifyRazorpayPayment({
+              bookingId: Number(bookingId),
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              idempotencyKey,
+              method: paymentMethod,
+            });
+            if (verifyRes.data.success) {
+              toast.success('Razorpay payment verified! Booking CONFIRMED.');
+              navigate('/dashboard?tab=bookings');
+            }
+          } catch (err) {
+            setPaymentError(err.message || 'Razorpay verification failed');
+            toast.error(err.message || 'Payment verification failed');
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsProcessing(false);
+            toast('Payment cancelled. Your booking remains PENDING_PAYMENT.', { icon: 'ℹ️' });
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        setPaymentError(resp?.error?.description || 'Razorpay payment failed');
+        toast.error(resp?.error?.description || 'Payment failed. You can retry.');
+        setIsProcessing(false);
+      });
+      rzp.open();
+    } catch (err) {
+      setPaymentError(err.message || 'Could not initialize Razorpay');
+      toast.error(err.message || 'Razorpay initialization failed');
+      setIsProcessing(false);
+    }
+  };
+
   const handlePay = async (e) => {
     e.preventDefault();
+    if (gatewayConfig.useRazorpay && !simulateFailure) {
+      return handleRazorpayCheckout();
+    }
+
     setIsProcessing(true);
     setPaymentError(null);
 
@@ -141,7 +235,17 @@ export default function Payment() {
         {/* Left: Payment Method Forms (7 cols) */}
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-gray-900">Select Payment Method</h2>
+            <div>
+              <h2 className="text-base font-bold text-gray-900">Select Payment Method</h2>
+              <span className="text-[11px] text-gray-500">
+                Gateway:{' '}
+                <strong className={gatewayConfig.useRazorpay ? 'text-emerald-600' : 'text-blue-600'}>
+                  {gatewayConfig.useRazorpay
+                    ? 'Razorpay Checkout (UPI QR / Card / NetBanking)'
+                    : 'Mock Sandbox Gateway'}
+                </strong>
+              </span>
+            </div>
             <div className="flex items-center gap-1 text-[11px] text-gray-500 font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               <span>PCI-DSS Compliant</span>
