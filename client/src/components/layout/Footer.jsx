@@ -106,11 +106,11 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>+91 (800) 123-4567</span>
+                <span>+91 7414946357</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <span>TripMate HQ, Innovation Park, Bangalore, India</span>
+                <span>TripMate HQ, Pune, India</span>
               </li>
             </ul>
           </div>

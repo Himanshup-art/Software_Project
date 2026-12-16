@@ -7,8 +7,8 @@ import { Card } from '../components/ui/Card';
 
 const contactInfo = [
   { icon: Mail, label: 'Email', value: 'contact@tripmate.com' },
-  { icon: Phone, label: 'Phone', value: '+91 1234567890' },
-  { icon: MapPin, label: 'Address', value: 'Mumbai, India' },
+  { icon: Phone, label: 'Phone', value: '+91 7414946357' },
+  { icon: MapPin, label: 'Address', value: 'Pune, India' },
 ];
 
 export default function Contact() {
@@ -134,10 +134,25 @@ export default function Contact() {
               </Card>
             ))}
 
-            {/* Map Placeholder */}
-            <div className="flex h-52 flex-col items-center justify-center rounded-xl bg-gray-200 text-gray-500">
-              <MapPin className="mb-2 h-10 w-10" />
-              <p className="font-medium">Map Coming Soon</p>
+            {/* OpenStreetMap Embed - Pune, India */}
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-md">
+              <iframe
+                title="TripMate Pune Office Map"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=73.7867%2C18.4604%2C73.9267%2C18.5804&layer=mapnik&marker=18.5204%2C73.8567"
+                className="h-64 w-full border-0"
+                loading="lazy"
+              />
+              <div className="flex items-center justify-between bg-gray-50 px-4 py-2 text-xs text-gray-600">
+                <span>Pune, Maharashtra, India</span>
+                <a
+                  href="https://www.openstreetmap.org/?mlat=18.5204&mlon=73.8567#map=13/18.5204/73.8567"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-blue-600 hover:underline"
+                >
+                  Open in OpenStreetMap
+                </a>
+              </div>
             </div>
           </div>
         </div>
