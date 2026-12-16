@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   Calendar,
@@ -107,10 +107,20 @@ const features = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [destination, setDestination] = useState('');
   const [date, setDate] = useState('');
   const [travelers, setTravelers] = useState('2');
   const [email, setEmail] = useState('');
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (destination.trim()) params.set('search', destination.trim());
+    if (date) params.set('date', date);
+    if (travelers) params.set('travelers', travelers);
+    navigate(`/destinations?${params.toString()}`);
+  };
 
   return (
     <div className="min-h-screen">
@@ -125,17 +135,28 @@ export default function Home() {
           </p>
 
           {/* Search Card */}
-          <div className="mx-auto mt-10 max-w-4xl rounded-xl bg-white p-4 shadow-xl md:p-6">
+          <form onSubmit={handleSearch} className="mx-auto mt-10 max-w-4xl rounded-xl bg-white p-4 shadow-xl md:p-6">
             <div className="grid gap-4 md:grid-cols-4">
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
+                  list="popular-dest-list"
                   placeholder="Where to?"
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-4 text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                 />
+                <datalist id="popular-dest-list">
+                  <option value="Santorini" />
+                  <option value="Bali" />
+                  <option value="Tokyo" />
+                  <option value="Dubai" />
+                  <option value="Goa" />
+                  <option value="Manali" />
+                  <option value="Jaipur" />
+                  <option value="Kerala" />
+                </datalist>
               </div>
 
               <div className="relative">
@@ -163,12 +184,15 @@ export default function Home() {
                 </select>
               </div>
 
-              <Button className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 py-3 text-white hover:bg-blue-700">
+              <Button
+                type="submit"
+                className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 py-3 text-white hover:bg-blue-700"
+              >
                 <Search className="h-5 w-5" />
                 Search
               </Button>
             </div>
-          </div>
+          </form>
         </div>
       </section>
 
@@ -179,7 +203,8 @@ export default function Home() {
         </h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {popularDestinations.map((dest) => (
-            <Card key={dest.id} className="group overflow-hidden rounded-xl transition hover:shadow-lg">
+            <Link key={dest.id} to={`/destinations/${dest.slug}`} className="block">
+            <Card className="group overflow-hidden rounded-xl transition hover:shadow-lg">
               <div className="relative h-48 overflow-hidden">
                 <img
                   src={dest.image}
@@ -197,6 +222,7 @@ export default function Home() {
                 </div>
               </div>
             </Card>
+            </Link>
           ))}
         </div>
       </section>
